@@ -1,6 +1,4 @@
 const db = require('./db');
-const { randomBytes, scrypt, timingSafeEqual } = require('node:crypto');
-const derivar = require('node:util').promisify(scrypt);
 // A versão da sessão só dura até reiniciar o servidor.
 const sessoes = {};
 const versao = id => sessoes[id] || 0;
@@ -9,21 +7,19 @@ function invalidar(id) {
     sessoes[id] = versao(id) + 1;
 }
 
-async function proteger(valor) {
-    const sal = randomBytes(16).toString('hex');
-    const chave = (await derivar(valor, sal, 64)).toString('hex');
-    return 'scrypt:' + sal + ':' + chave;
+// A reposição fica assinalada até o cliente escolher uma nova palavra-passe.
+function temporaria(senha) {
+    return senha === 'temporaria:';
 }
 
-async function validar(conta, valor) {
-    const senha = temporaria(conta.password_hash)
-        ? conta.password_hash.slice('temporaria:'.length) : conta.password_hash;
-    // Compatibilidade com as contas anteriores.
-    if (!/^scrypt:[a-f0-9]{32}:[a-f0-9]{128}$/.test(senha)) {
-        return senha === valor;
+function validar(conta, valor) {
+    if (typeof valor !== 'string' || !valor) return false;
+    if (temporaria(conta.password_hash)) {
+        return conta.tipo_perfil === 'cliente' && valor === process.env.PALAVRA_PASSE_PADRAO;
     }
-    const [, sal, chave] = senha.split(':');
-    return timingSafeEqual(await derivar(valor, sal, 64), Buffer.from(chave, 'hex'));
+    // Impede que um valor antigo codificado seja usado como palavra-passe.
+    if (/:[a-f0-9]{32}:[a-f0-9]{128}$/.test(conta.password_hash)) return false;
+    return conta.password_hash === valor;
 }
 
 async function listar() {
@@ -63,14 +59,10 @@ async function alterar(id, acao) {
     const resultado = await db.query(`
         UPDATE utilizadores SET password_hash=$2
         WHERE id_utilizador=$1 AND tipo_perfil='cliente' AND ativo IS TRUE
-        RETURNING email`, [id, 'temporaria:' + await proteger(padrao)]);
+        RETURNING email`, [id, 'temporaria:']);
     if (resultado.rowCount)
         invalidar(id);
     return resultado.rows[0];
-}
-
-function temporaria(hash) {
-    return /^temporaria:scrypt:[a-f0-9]{32}:[a-f0-9]{128}$/.test(hash);
 }
 
 async function concluirTroca(id, anterior, nova) {
@@ -80,10 +72,10 @@ async function concluirTroca(id, anterior, nova) {
         UPDATE utilizadores SET password_hash=$2
         WHERE id_utilizador=$1 AND password_hash=$3
           AND ativo IS TRUE AND tipo_perfil='cliente'
-        RETURNING id_utilizador`, [id, await proteger(nova), anterior]);
+        RETURNING id_utilizador`, [id, nova, anterior]);
     if (resultado.rowCount)
         invalidar(id);
     return resultado.rowCount === 1;
 }
 
-module.exports = { temporaria, concluirTroca, listar, alterar, proteger, validar, versao, invalidar };
+module.exports = { temporaria, concluirTroca, listar, alterar, validar, versao, invalidar };

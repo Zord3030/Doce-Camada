@@ -28,7 +28,7 @@ async function criarCliente(nome, email, palavraPasse) {
     await pool.query(`
         INSERT INTO utilizadores (nome, email, password_hash, tipo_perfil, ativo)
         VALUES ($1, $2, $3, 'cliente', TRUE)
-    `, [nome, email, await gestao.proteger(palavraPasse)]);
+    `, [nome, email, palavraPasse]);
 }
 
 async function desativarCliente(id, email) {
@@ -45,7 +45,7 @@ async function desativarCliente(id, email) {
 }
 
 async function alterarPerfil(id, dados, anterior, nova) {
-    const senha = nova ? await gestao.proteger(nova) : anterior;
+    const senha = nova || anterior;
     const resultado = await pool.query(`
         UPDATE utilizadores SET nome=$2, email=$3, telefone=$4, password_hash=$5
         WHERE id_utilizador=$1 AND ativo IS TRUE AND password_hash=$6
