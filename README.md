@@ -19,8 +19,6 @@ cd Doce-Camada
 npm ci
 ```
 
-Se já tens o projeto, abre o terminal na pasta que contém o ficheiro `app.js` e executa apenas `npm ci`.
-
 ### 2. Preparar uma base de dados de demonstração
 
 Se já tens a base de dados configurada, passa ao passo 3. Para uma instalação nova, cria uma base vazia chamada `doce_camada_demo` no pgAdmin ou executa o comando seguinte no terminal.
