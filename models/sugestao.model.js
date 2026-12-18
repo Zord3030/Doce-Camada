@@ -12,7 +12,11 @@ const ideias = [
 ];
 
 function encontrar(itens, categoria, nome) {
-    return itens.find(item => item.categoria === categoria && item.nome.trim().toLowerCase() === nome.toLowerCase());
+    for (const item of itens) {
+        if (item.categoria === categoria && item.nome.trim().toLowerCase() === nome.toLowerCase())
+            return item;
+    }
+    return null;
 }
 
 async function listar() {

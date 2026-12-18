@@ -1,10 +1,11 @@
 const validacao = require('./validacao');
-const { randomUUID } = require('node:crypto');
+const { telefoneLimpo } = require('../public/js/validacoes');
+const { tokenFormulario } = require('../middleware/pedidos');
 const contas = require('../models/utilizador.model');
 const gestao = require('../models/gestao.model');
 
 async function mostrar(req, res) {
-    req.session.tokenPerfil ||= randomUUID();
+    req.session.tokenPerfil = tokenFormulario(req, 'tokenPerfil');
     const sucesso = req.session.perfilGuardado === true;
     delete req.session.perfilGuardado;
     res.render('utilizadores/perfil', { dados: req.conta, token: req.session.tokenPerfil, erro: '', sucesso });
@@ -15,19 +16,23 @@ async function guardar(req, res, next) {
     const token = req.session.tokenPerfil;
     if (!token || b.token !== token)
         return res.status(403).render('erro', { codigo: 403, texto: 'Atualiza a página e volta a tentar.' });
-    const texto = v => typeof v === 'string' ? v.trim() : '';
+    function texto(valor) {
+        if (typeof valor !== 'string') return '';
+        return valor.trim();
+    }
     const dados = {
         nome: texto(b.nome),
         email: texto(b.email).toLowerCase(),
-        telefone: texto(b.telefone).replace(/[\s()-]/g, '')
+        telefone: texto(b.telefone)
     };
     const erro = (mensagem, estado = 400) => res.status(estado).render('utilizadores/perfil', {
         dados, token, erro: mensagem, sucesso: false
     });
     const problema = validacao.dadosPessoais(dados.nome, dados.email);
     if (problema) return erro(problema);
-    if (dados.telefone && (dados.telefone.length > 15 || !/^\+?[0-9]{7,15}$/.test(dados.telefone)))
-        return erro('Verifica o telefone. Usa 7 a 15 algarismos e, se necessário, o indicativo.');
+    const telefone = telefoneLimpo(b.telefone ?? '');
+    if (telefone === null) return erro('Indica um telefone com 9 a 12 algarismos.');
+    dados.telefone = telefone;
     const nova = b.nova || '';
     if (nova || b.confirmacao) {
         const mensagem = validacao.palavraPasse(nova, b.confirmacao);

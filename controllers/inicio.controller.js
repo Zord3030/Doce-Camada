@@ -5,8 +5,12 @@ async function mostrar(req, res) {
     const destaques = [];
     const nomes = ['Brisa de limão', 'Bosque branco', 'Coco e pistácio'];
     for (const nome of nomes) {
-        const bolo = bolos.find(item => item.nome === nome);
-        if (bolo) destaques.push(bolo);
+        for (const bolo of bolos) {
+            if (bolo.nome === nome) {
+                destaques.push(bolo);
+                break;
+            }
+        }
     }
 
     // Se faltar um ingrediente, usamos outra sugestão disponível.

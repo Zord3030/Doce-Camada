@@ -1,12 +1,26 @@
 // As datas recebidas de listarReservas estão no formato DD/MM/AAAA.
 
+const { algarismos } = require('../public/js/validacoes');
+
+function mesValido(mes) {
+    if (typeof mes !== 'string' || mes.length !== 7 || mes[4] !== '-') return false;
+    const ano = mes.slice(0, 4);
+    const numero = mes.slice(5);
+    return algarismos(ano) && Number(ano) >= 1000 && algarismos(numero)
+        && Number(numero) >= 1 && Number(numero) <= 12;
+}
+
 module.exports = function calendario(mes, pedidos, agora = new Date()) {
     const hoje = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Lisbon' }).format(agora);
-    if (typeof mes !== 'string' || !/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(mes))
-        mes = hoje.slice(0, 7);
-    const [ano, m] = mes.split('-').map(Number);
-    const data = (deslocamento, dia = 1) => new Date(Date.UTC(ano, m - 1 + deslocamento, dia));
-    const iso = d => d.toISOString().slice(0, 7);
+    if (!mesValido(mes)) mes = hoje.slice(0, 7);
+    const ano = Number(mes.slice(0, 4));
+    const m = Number(mes.slice(5));
+    function data(deslocamento, dia = 1) {
+        return new Date(Date.UTC(ano, m - 1 + deslocamento, dia));
+    }
+    function iso(dia) {
+        return dia.toISOString().slice(0, 7);
+    }
     const pedidosMes = [];
     const dias = [];
     const ultimoDia = data(1, 0).getUTCDate();

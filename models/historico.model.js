@@ -5,16 +5,21 @@ const { createHash, randomUUID } = require('node:crypto');
 const pasta = path.join(__dirname, '../dados/historico');
 const pastaAntiga = path.join(__dirname, '../dados/historico.model');
 
-function caminho(local, chave) {
-    // Mantém os nomes usados nas versões anteriores.
-    const nome = createHash('sha256').update(chave).digest('hex');
-    return path.join(local, nome + '.json');
+function caminho(chave) {
+    const nome = encodeURIComponent(chave).replaceAll('%3A', '-');
+    return path.join(pasta, nome + '.json');
+}
+
+function ficheiros(chave) {
+    // Até à V4.2, o nome do ficheiro era calculado a partir da chave.
+    const antigo = createHash('sha256').update(chave).digest('hex') + '.json';
+    return [caminho(chave), path.join(pasta, antigo), path.join(pastaAntiga, antigo)];
 }
 
 async function ler(chave) {
-    for (const local of [pasta, pastaAntiga]) {
+    for (const ficheiro of ficheiros(chave)) {
         try {
-            const texto = await fs.readFile(caminho(local, chave), 'utf8');
+            const texto = await fs.readFile(ficheiro, 'utf8');
             return JSON.parse(texto);
         } catch (erro) {
             if (erro.code !== 'ENOENT') throw erro;
@@ -29,7 +34,7 @@ async function gravar(chave, dados) {
     const temporario = path.join(pasta, randomUUID() + '.tmp');
     try {
         await fs.writeFile(temporario, JSON.stringify(dados), { flag: 'wx', mode: 0o600 });
-        await fs.rename(temporario, caminho(pasta, chave));
+        await fs.rename(temporario, caminho(chave));
     } finally {
         await fs.rm(temporario, { force: true });
     }
@@ -57,8 +62,8 @@ function guardar(codigo, dados) {
 }
 
 async function apagar(codigo) {
-    for (const local of [pastaAntiga, pasta]) {
-        await fs.rm(caminho(local, 'pedido:' + codigo), { force: true });
+    for (const ficheiro of ficheiros('pedido:' + codigo).reverse()) {
+        await fs.rm(ficheiro, { force: true });
     }
 }
 

@@ -80,7 +80,7 @@ function mostrarTroca(req, res) {
 
 async function alterarPasse(req, res, next) {
     const troca = req.session.troca;
-    if (!troca || req.body?.token !== troca.token) {
+    if (!troca || !req.body || req.body.token !== troca.token) {
         return res.status(403).render('erro', { codigo: 403, texto: 'Pedido inválido. Volta a iniciar sessão.' });
     }
     const { nova, confirmacao } = req.body;
