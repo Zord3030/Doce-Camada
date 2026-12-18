@@ -23,10 +23,10 @@ function mostrarLogin(req, res) {
 async function entrar(req, res, next) {
     try {
         const email = String(req.body.email ?? '').trim().toLowerCase();
-        const palavraPasse = String(req.body.palavraPasse ?? '');
+        const palavraPasse = req.body.palavraPasse;
         const conta = await utilizadoresModel.procurarPorEmail(email);
         const versao = conta && gestao.versao(conta.id_utilizador);
-        if (!conta || !palavraPasse || !await gestao.validar(conta, palavraPasse) || versao !== gestao.versao(conta.id_utilizador)) {
+        if (!conta || !palavraPasse || !gestao.validar(conta, palavraPasse)) {
             return res.status(401).render('utilizadores/login', {
                 email,
                 erro: 'Email ou palavra-passe incorretos.',
@@ -43,7 +43,7 @@ async function entrar(req, res, next) {
                 req.session.troca = {
                     id: conta.id_utilizador,
                     versao,
-                    hash: conta.password_hash,
+                    anterior: conta.password_hash,
                     prazo: Date.now() + 10 * 60 * 1000,
                     token: require('node:crypto').randomUUID()
                 };
@@ -87,10 +87,7 @@ async function alterarPasse(req, res, next) {
     const falha = erro => res.status(400).render('utilizadores/alterarPasse', { token: troca.token, erro });
     const erroPasse = validacao.palavraPasse(nova, confirmacao);
     if (erroPasse) return falha(erroPasse);
-    if (await gestao.validar({ password_hash: troca.hash }, nova)) {
-        return falha('Escolhe uma palavra-passe diferente da temporária.');
-    }
-    if (!await gestao.concluirTroca(troca.id, troca.hash, nova)) {
+    if (!await gestao.concluirTroca(troca.id, troca.anterior, nova)) {
         return terminarSessao(req, res, next, '/login');
     }
     const rascunho = req.session.rascunho;

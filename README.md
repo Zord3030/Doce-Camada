@@ -1,114 +1,122 @@
 # Doce Camada
 
-Plataforma web para configuração e pré-reserva de bolos personalizados.
+Plataforma web para criar bolos personalizados e pedir uma pré-reserva para levantamento.
 
-Projeto desenvolvido no âmbito da unidade curricular de Programação II,
-da Licenciatura em Multimédia do Instituto Superior Miguel Torga.
+Projeto de Programação II da Licenciatura em Multimédia do Instituto Superior Miguel Torga, ano letivo 2026/2027.
 
-## Autores
+- **Autores** André Martins (13413) e David Reis (13444)
+- **Docente** Frederico Fonseca
 
-- André Martins - 13413
-- David Reis - 13444
+## Instalação local
 
-## Docente
+A configuração de referência usa Node.js 24 com npm e PostgreSQL 18 com o cliente `psql`. O navegador precisa de acesso à Internet para carregar o Bootstrap através do CDN.
 
-Frederico Fonseca
-
-## Ano letivo
-
-2026/2027
-
-## Funcionalidades
-
-### Cliente
-
-- Registo e autenticação
-- Configuração de bolos personalizados
-- Pré-visualização dinâmica do bolo
-- Cálculo automático do preço
-- Gestão de bolos guardados
-- Criação e acompanhamento de pré-reservas
-- Consulta do calendário de levantamentos
-- Gestão dos dados pessoais
-
-### Administrador
-
-- Gestão de componentes e preços
-- Gestão de utilizadores
-- Gestão de pré-reservas
-- Atualização do estado das encomendas
-- Consulta do calendário de levantamentos
-
-## Tecnologias utilizadas
-
-- HTML
-- CSS
-- JavaScript
-- Bootstrap
-- Node.js
-- Express
-- EJS
-- PostgreSQL
-
-## Estrutura do projeto
-
-O projeto segue a arquitetura MVC (Model-View-Controller).
-
-| Pasta | Descrição |
-|---|---|
-| config | Configuração da base de dados |
-| controllers | Tratamento dos pedidos |
-| models | Acesso aos dados e regras de negócio |
-| views | Templates EJS |
-| routes | Definição das rotas |
-| middleware | Sessões, permissões e tratamento de erros |
-| public | Ficheiros CSS e JavaScript |
-| dados | Histórico local das pré-reservas |
-
-## Instalação
-
-É necessário ter o Node.js e o PostgreSQL instalados.
-
-### 1. Clonar o repositório
+### 1. Obter o projeto e instalar as dependências
 
 ```bash
 git clone https://github.com/Zord3030/Doce-Camada.git
-```
-
-### 2. Aceder à pasta do projeto
-
-```bash
 cd Doce-Camada
+npm ci
 ```
 
-### 3. Instalar as dependências
+Se já tens o projeto, abre o terminal na pasta que contém o ficheiro `app.js` e executa apenas `npm ci`.
+
+### 2. Preparar uma base de dados de demonstração
+
+Se já tens a base de dados configurada, passa ao passo 3. Para uma instalação nova, cria uma base vazia chamada `doce_camada_demo` no pgAdmin ou executa o comando seguinte no terminal.
 
 ```bash
-npm install
+createdb -U postgres doce_camada_demo
 ```
 
-### 4. Configurar a base de dados
+Na raiz do projeto, importa os dois ficheiros pela ordem indicada. Substitui `postgres` pelo teu utilizador do PostgreSQL, se necessário. Só avances para o segundo comando se o primeiro terminar sem erros.
 
-Preparar a base de dados PostgreSQL com a estrutura do projeto.
+```bash
+psql -U postgres -d doce_camada_demo -v ON_ERROR_STOP=1 -f database/estrutura.sql
+psql -U postgres -d doce_camada_demo -v ON_ERROR_STOP=1 -f database/dados.sql
+```
 
-Criar um ficheiro .env na raiz do projeto e preencher as
-seguintes variáveis:
+- [estrutura.sql](database/estrutura.sql) cria as tabelas, relações e restrições. Usa o cliente `psql` do PostgreSQL 18 porque o ficheiro inclui comandos próprios deste cliente, como `\restrict`.
+- [dados.sql](database/dados.sql) adiciona 21 componentes e duas contas fictícias. A importação é interrompida se já existirem utilizadores ou componentes.
 
-```env
+Se o Windows não reconhecer `psql`, usa o caminho completo para o executável. Em PowerShell, substitui `psql` no início de cada comando por `& "C:\Program Files\PostgreSQL\18\bin\psql.exe"`.
+
+### 3. Configurar o ficheiro .env
+
+Cria um ficheiro chamado `.env` na mesma pasta que `app.js`. Adapta as credenciais do PostgreSQL e escolhe uma palavra-passe temporária para as reposições.
+
+```dotenv
 PGHOST=localhost
 PGPORT=5432
 PGUSER=postgres
-PGPASSWORD=
-PGDATABASE=
-PALAVRA_PASSE_PADRAO=
+PGPASSWORD=SUBSTITUIR_PELA_SENHA_DO_POSTGRESQL
+PGDATABASE=doce_camada_demo
+PALAVRA_PASSE_PADRAO=SUBSTITUIR_POR_UMA_SENHA_TEMPORARIA
 ```
 
-### 5. Executar a aplicação
+A variável `PALAVRA_PASSE_PADRAO` é usada quando o administrador repõe a palavra-passe de um cliente. Escolhe um valor diferente de `demo1234`. No próximo acesso, o cliente terá de definir uma nova palavra-passe.
+
+Mantém o ficheiro `.env` fora do Git. As variáveis `PORT` e `SESSION_SECRET` são opcionais. Por omissão, a aplicação usa a porta 3000 e gera um segredo de sessão ao arrancar.
+
+### 4. Iniciar a aplicação
 
 ```bash
 npm start
 ```
 
-Aceder através do navegador:
+Abre [http://localhost:3000](http://localhost:3000). Durante o desenvolvimento, podes usar `npm run dev` para reiniciar o servidor automaticamente quando o código muda.
 
-http://localhost:3000
+## Contas de demonstração
+
+Estas contas ficam disponíveis após a importação de `database/dados.sql`.
+
+| Perfil | Email | Palavra-passe |
+| --- | --- | --- |
+| Cliente | cliente@doce.test | demo1234 |
+| Administrador | admin@doce.test | demo1234 |
+
+**Utilização exclusivamente académica e local.** A versão 4.2 guarda palavras-passe em texto simples na coluna `password_hash`. Utiliza apenas dados fictícios e palavras-passe que não uses noutros serviços.
+
+## Funcionalidades
+
+### Visitante
+
+- Explorar nove combinações de bolos e filtrar por sabor quando todos os componentes estão disponíveis.
+- Escolher o tamanho, até quatro camadas de massa, recheios opcionais, cobertura, decorações e velas com até três algarismos.
+- Acompanhar a pré-visualização e o preço enquanto configura o bolo.
+- Recuperar um rascunho guardado no mesmo navegador.
+
+### Cliente
+
+- Criar uma conta, editar os dados pessoais e desativar a conta.
+- Guardar, editar, duplicar e eliminar bolos. A edição e a eliminação ficam bloqueadas enquanto existir uma pré-reserva ativa.
+- Rever a composição, o preço, a data e as observações antes de enviar o pedido.
+- Acompanhar o estado do pedido e consultar o calendário de levantamentos.
+- Cancelar pedidos pendentes ou aceites e ocultar os cancelados do histórico pessoal.
+
+O dia de levantamento deve começar pelo menos 48 horas após o pedido, à meia-noite de Lisboa. Por exemplo, para um pedido feito numa segunda-feira às 15h, a primeira data disponível é quinta-feira.
+
+### Administrador
+
+- Gerir componentes, preços e disponibilidade.
+- Desativar e reativar contas de clientes e repor palavras-passe.
+- Consultar a composição dos bolos e o calendário de levantamentos.
+- Atualizar os pedidos pela sequência **Pendente → Aceite → Em preparação → Por entregar → Entregue**.
+- Cancelar pedidos antes da entrega e eliminar definitivamente pedidos cancelados, mediante confirmação. Os pedidos ocultados pelo cliente continuam disponíveis na administração.
+
+## Estrutura do projeto
+
+A aplicação segue a arquitetura MVC. O servidor usa Node.js, Express e PostgreSQL. As páginas usam EJS, HTML, CSS, Bootstrap e JavaScript. O desenho do bolo é feito em Canvas.
+
+| Caminho | Função |
+| --- | --- |
+| `app.js` | Configuração e arranque do servidor |
+| `config/` | Configuração da ligação ao PostgreSQL |
+| `database/` | Estrutura SQL e dados de demonstração |
+| `routes/` | Encaminhamento dos pedidos HTTP |
+| `controllers/` | Tratamento dos pedidos e preparação das respostas |
+| `models/` | Regras de negócio e acesso aos dados |
+| `views/` | Páginas EJS e elementos reutilizáveis |
+| `middleware/` | Sessões, permissões e tratamento de erros |
+| `public/` | Estilos e JavaScript executado no navegador |
+| `dados/` | Ficheiros JSON locais com o histórico complementar, excluídos do Git |

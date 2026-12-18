@@ -35,7 +35,7 @@ async function guardar(req, res, next) {
     }
     const conta = await contas.procurarPorEmail(req.conta.email);
     if (!conta || conta.id_utilizador !== req.conta.id_utilizador ||
-        typeof b.atual !== 'string' || !b.atual || !await gestao.validar(conta, b.atual))
+        typeof b.atual !== 'string' || !b.atual || !gestao.validar(conta, b.atual))
         return erro('Confirma a tua palavra-passe atual.', 403);
     if (nova && nova === b.atual)
         return erro('Escolhe uma palavra-passe diferente da atual e da temporária.');
