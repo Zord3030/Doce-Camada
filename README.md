@@ -21,23 +21,10 @@ npm ci
 
 ### 2. Preparar uma base de dados de demonstração
 
-Se já tens a base de dados configurada, passa ao passo 3. Para uma instalação nova, cria uma base vazia chamada `doce_camada_demo` no pgAdmin ou executa o comando seguinte no terminal.
-
-```bash
-createdb -U postgres doce_camada_demo
-```
-
-Na raiz do projeto, importa os dois ficheiros pela ordem indicada. Substitui `postgres` pelo teu utilizador do PostgreSQL, se necessário. Só avances para o segundo comando se o primeiro terminar sem erros.
-
-```bash
-psql -U postgres -d doce_camada_demo -v ON_ERROR_STOP=1 -f database/estrutura.sql
-psql -U postgres -d doce_camada_demo -v ON_ERROR_STOP=1 -f database/dados.sql
-```
+Para uma instalação nova, cria uma base vazia chamada `doce_camada_demo` no pgAdmin.
 
 - [estrutura.sql](database/estrutura.sql) cria as tabelas, relações e restrições. Usa o cliente `psql` do PostgreSQL 18 porque o ficheiro inclui comandos próprios deste cliente, como `\restrict`.
 - [dados.sql](database/dados.sql) adiciona 21 componentes e duas contas fictícias. A importação é interrompida se já existirem utilizadores ou componentes.
-
-Se o Windows não reconhecer `psql`, usa o caminho completo para o executável. Em PowerShell, substitui `psql` no início de cada comando por `& "C:\Program Files\PostgreSQL\18\bin\psql.exe"`.
 
 ### 3. Configurar o ficheiro .env
 
