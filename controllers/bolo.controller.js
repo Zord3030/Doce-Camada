@@ -5,12 +5,18 @@ const { reservar } = require('../models/reserva.model');
 const boloModel = require('../models/bolo.model');
 
 function mostrarConfigurador(res, componentes) {
+    const massas = [];
+    const recheios = [];
+    const coberturas = [];
+    const decoracoes = [];
+    for (const item of componentes) {
+        if (item.categoria === 'massa') massas.push(item);
+        if (item.categoria === 'recheio') recheios.push(item);
+        if (item.categoria === 'cobertura') coberturas.push(item);
+        if (item.categoria === 'decoracao') decoracoes.push(item);
+    }
     res.render('bolos/novo', {
-        tamanhos: boloModel.tamanhos,
-        massas: componentes.filter(item => item.categoria === 'massa'),
-        recheios: componentes.filter(item => item.categoria === 'recheio'),
-        coberturas: componentes.filter(item => item.categoria === 'cobertura'),
-        decoracoes: componentes.filter(item => item.categoria === 'decoracao')
+        tamanhos: boloModel.tamanhos, massas, recheios, coberturas, decoracoes
     });
 }
 
@@ -21,8 +27,12 @@ async function novo(req, res) {
         delete req.session.rascunho;
     } else if (typeof req.query.ideia === 'string') {
         const ideias = sugestoes.combinar(componentes);
-        const ideia = ideias.find(item => String(item.indice) === req.query.ideia);
-        res.locals.inicial = ideia || null;
+        for (const ideia of ideias) {
+            if (String(ideia.indice) === req.query.ideia) {
+                res.locals.inicial = ideia;
+                break;
+            }
+        }
     }
     return mostrarConfigurador(res, componentes);
 }
@@ -37,7 +47,9 @@ async function rascunho(req, res, next) {
         req.session.rascunho[campo] = req.body[campo];
     res.redirect(303, '/login');
 }
-const dono = req => req.conta.id_utilizador;
+function dono(req) {
+    return req.conta.id_utilizador;
+}
 
 async function listar(req, res) {
     res.render('bolos/lista', { bolos: await boloModel.listar(dono(req)) });
@@ -58,7 +70,7 @@ async function detalhe(req, res) {
 }
 
 async function preencher(req, res) {
-    const copiar = req.path.toLowerCase().replace(/\/$/, '').endsWith('/duplicar');
+    const copiar = req.path.toLowerCase().split('/')[2] === 'duplicar';
     const numero = id(req.params.id);
     const { bolo, camadas, decoracoes, bloqueado } = await boloModel.detalhe(numero, dono(req));
     if (bloqueado && !copiar)
@@ -80,7 +92,13 @@ async function preencher(req, res) {
     for (const extra of decoracoes) extras.push(extra.id_componente);
 
     const opcoes = massas.concat(recheios, extras, bolo.id_cobertura);
-    res.locals.inativos = opcoes.some(numero => numero && !ativos.includes(numero));
+    res.locals.inativos = false;
+    for (const opcao of opcoes) {
+        if (opcao && !ativos.includes(opcao)) {
+            res.locals.inativos = true;
+            break;
+        }
+    }
     res.locals.editarId = copiar ? null : numero;
     res.locals.copiarId = copiar ? numero : null;
     let nome = bolo.nome_bolo;

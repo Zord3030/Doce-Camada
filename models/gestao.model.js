@@ -1,7 +1,9 @@
 const db = require('./db');
 // A versão da sessão só dura até reiniciar o servidor.
 const sessoes = {};
-const versao = id => sessoes[id] || 0;
+function versao(id) {
+    return sessoes[id] || 0;
+}
 
 function invalidar(id) {
     sessoes[id] = versao(id) + 1;
@@ -17,35 +19,43 @@ function validar(conta, valor) {
     if (temporaria(conta.password_hash)) {
         return conta.tipo_perfil === 'cliente' && valor === process.env.PALAVRA_PASSE_PADRAO;
     }
-    // Impede que um valor antigo codificado seja usado como palavra-passe.
-    if (/:[a-f0-9]{32}:[a-f0-9]{128}$/.test(conta.password_hash)) return false;
     return conta.password_hash === valor;
 }
 
 async function listar() {
-    const resultado = await db.query(`
-        SELECT u.id_utilizador, u.nome, u.email, u.ativo, u.tipo_perfil,
-            to_char(u.data_registo AT TIME ZONE 'Europe/Lisbon','DD/MM/YYYY') AS registo,
-            ARRAY(SELECT b.id_bolo FROM bolos b WHERE b.id_utilizador=u.id_utilizador) AS ids_bolos,
-            (SELECT count(*) FROM pre_reservas p WHERE p.id_utilizador=u.id_utilizador) AS pedidos
-        FROM utilizadores u ORDER BY lower(u.nome),u.id_utilizador`);
     const historico = require('./historico.model');
-    for (const u of resultado.rows) {
-        u.bolos = 0;
-        for (const id of u.ids_bolos) {
-            if (!await historico.arquivado(id, u.id_utilizador))
-                u.bolos++;
-        }
-        delete u.ids_bolos;
+    const contas = await db.query(`
+        SELECT id_utilizador, nome, email, ativo, tipo_perfil,
+               to_char(data_registo AT TIME ZONE 'Europe/Lisbon', 'DD/MM/YYYY') AS registo
+        FROM utilizadores ORDER BY lower(nome), id_utilizador`);
+    const bolos = await db.query('SELECT id_utilizador, id_bolo FROM bolos');
+    const pedidos = await db.query(`
+        SELECT id_utilizador, COUNT(*) AS total
+        FROM pre_reservas GROUP BY id_utilizador`);
+
+    const porId = {};
+    for (const conta of contas.rows) {
+        conta.bolos = 0;
+        conta.pedidos = 0;
+        porId[conta.id_utilizador] = conta;
     }
-    return resultado.rows;
+    for (const pedido of pedidos.rows) {
+        const conta = porId[pedido.id_utilizador];
+        if (conta) conta.pedidos = Number(pedido.total);
+    }
+    for (const bolo of bolos.rows) {
+        const conta = porId[bolo.id_utilizador];
+        if (conta && !await historico.arquivado(bolo.id_bolo, bolo.id_utilizador))
+            conta.bolos++;
+    }
+    return contas.rows;
 }
 
 async function alterar(id, acao) {
     if (acao === 'desativar' || acao === 'reativar') {
         const resultado = await db.query(`
             UPDATE utilizadores SET ativo=$2
-            WHERE id_utilizador=$1 AND tipo_perfil='cliente' AND ativo IS DISTINCT FROM $2
+            WHERE id_utilizador=$1 AND tipo_perfil='cliente' AND ativo <> $2
             RETURNING email`, [id, acao === 'reativar']);
         if (resultado.rowCount)
             invalidar(id);

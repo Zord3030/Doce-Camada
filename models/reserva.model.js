@@ -1,12 +1,12 @@
 const pool = require('./db');
 const hist = require('./historico.model');
-const { id, falhar, transacao, composicao } = require('./operacoes.model');
+const { falhar, transacao, composicao } = require('./operacoes.model');
 const { randomUUID } = require('node:crypto');
 
-const { passos, podeCancelar } = require('./estados.model');
+const { estados, passos, podeCancelar } = require('./estados.model');
 
 function validarData(data) {
-    if (typeof data !== 'string' || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(data)) {
+    if (typeof data !== 'string' || data.length !== 10 || data[0] === '0') {
         falhar('invalido', 'Indica a data pretendida.');
     }
     const dia = new Date(data + 'T00:00:00Z');
@@ -15,10 +15,10 @@ function validarData(data) {
     }
     // O levantamento conta desde a meia-noite de Lisboa.
     const limite = new Date(Date.now() + 48 * 3600000);
-    const diaLimite = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Lisbon' }).format(limite);
-    const meiaNoite = limite.getUTCMinutes() === 0 && limite.getUTCSeconds() === 0 &&
-        limite.getUTCMilliseconds() === 0 &&
-        new Intl.DateTimeFormat('pt-PT', { timeZone: 'Europe/Lisbon', hour: '2-digit', hourCycle: 'h23' }).format(limite).startsWith('00');
+    const zona = { timeZone: 'Europe/Lisbon' };
+    const diaLimite = limite.toLocaleDateString('sv-SE', zona);
+    const hora = limite.toLocaleTimeString('en-GB', zona);
+    const meiaNoite = hora === '00:00:00' && limite.getMilliseconds() === 0;
     if (data < diaLimite || (data === diaLimite && !meiaNoite))
         falhar('invalido', 'Escolhe um dia que comece daqui a pelo menos 48 horas.');
 }
@@ -28,17 +28,14 @@ async function inserirPedido(cliente, numero, utilizador, data, observacoes, pre
     const inserida = await cliente.query(`
         INSERT INTO pre_reservas (id_bolo, id_utilizador, codigo_reserva,
             data_entrega_pretendida, preco_final, observacoes)
-        SELECT $1,$2,$3,$4::date,$5,$6
-        WHERE ($4::date::timestamp AT TIME ZONE 'Europe/Lisbon') >= clock_timestamp() + INTERVAL '48 hours' RETURNING codigo_reserva
+        VALUES ($1, $2, $3, $4, $5, $6)
+        RETURNING codigo_reserva
     `, [numero, utilizador, 'DC-' + randomUUID().replaceAll('-', '').slice(0, 24),
         data, precoFinal, observacoes || null]);
-    if (!inserida.rowCount)
-        falhar('invalido', 'São necessárias pelo menos 48 horas de antecedência.');
     await hist.guardar(inserida.rows[0].codigo_reserva, { ficha: await composicao(cliente, numero) });
 }
 
 async function reservar(numero, utilizador, data, observacoes, totalVisto) {
-    validarData(data);
     return transacao(async (cliente) => {
         const resultado = await cliente.query(`
             SELECT preco_total_estimado FROM bolos WHERE id_bolo=$1 AND id_utilizador=$2
@@ -65,24 +62,29 @@ async function listarReservas(dono = null, numero = null, bolo = null) {
             to_char(r.data_entrega_pretendida,'DD/MM/YYYY') AS entrega
         FROM pre_reservas r JOIN bolos b ON b.id_bolo=r.id_bolo
         JOIN utilizadores u ON u.id_utilizador=r.id_utilizador
-        WHERE ($1::int IS NULL OR r.id_utilizador=$1)
-          AND ($2::int IS NULL OR r.id_reserva=$2)
-          AND ($3::int IS NULL OR r.id_bolo=$3)
-        ORDER BY CASE r.estado WHEN 'pendente' THEN 0 WHEN 'confirmada' THEN 1 WHEN 'preparacao' THEN 2
-            WHEN 'pronta' THEN 3 WHEN 'entregue' THEN 4 ELSE 5 END,
-            r.data_entrega_pretendida,r.id_reserva DESC`, [dono, numero, bolo]);
+        WHERE (r.id_utilizador=$1 OR $1 IS NULL)
+          AND (r.id_reserva=$2 OR $2 IS NULL)
+          AND (r.id_bolo=$3 OR $3 IS NULL)
+        ORDER BY r.data_entrega_pretendida, r.id_reserva DESC`, [dono, numero, bolo]);
     const saida = [];
     for (const r of rows) {
         const arquivo = await hist.obter(r.codigo_reserva);
         r.oculta = Boolean(arquivo.oculta && r.estado === 'cancelada');
         if (dono !== null && r.oculta)
             continue;
-        r.nome_bolo = arquivo.ficha?.bolo.nome_bolo || r.nome_bolo;
+        if (arquivo.ficha) r.nome_bolo = arquivo.ficha.bolo.nome_bolo;
         if (numero !== null)
             r.ficha = arquivo.ficha || await composicao(pool, r.id_bolo);
         saida.push(r);
     }
-    return saida;
+    // Dentro de cada estado mantém-se a ordem das datas.
+    const ordenadas = [];
+    for (const estado in estados) {
+        for (const pedido of saida) {
+            if (pedido.estado === estado) ordenadas.push(pedido);
+        }
+    }
+    return ordenadas;
 }
 
 async function ficha(numero, dono) {
@@ -101,7 +103,7 @@ async function alterarReserva(n, acao, dono) {
     const codigo = await transacao(async (db) => {
         const resultado = await db.query(`
             SELECT id_bolo,estado,codigo_reserva FROM pre_reservas
-            WHERE id_reserva=$1 AND ($2::int IS NULL OR id_utilizador=$2) FOR UPDATE`, [n, dono]);
+            WHERE id_reserva=$1 AND (id_utilizador=$2 OR $2 IS NULL) FOR UPDATE`, [n, dono]);
         const r = resultado.rows[0];
         if (!r)
             falhar('inexistente', 'Pré-reserva não encontrada.');

@@ -2,6 +2,9 @@ const pool = require('./db');
 const hist = require('./historico.model');
 const { id, falhar, transacao, composicao } = require('./operacoes.model');
 const { listarReservas, inserirPedido } = require('./reserva.model');
+const { algarismos } = require('../public/js/validacoes');
+const { passos } = require('./estados.model');
+
 const tamanhos = [
     { codigo: 'pequeno', nome: 'Pequeno', preco: 10 },
     { codigo: 'medio', nome: 'Médio', preco: 15 },
@@ -16,8 +19,12 @@ function lista(valor) {
 
 async function guardar(utilizador, dados, editar = null) {
     const nome = typeof dados.nome === 'string' ? dados.nome.trim() : '';
-    const tamanho = tamanhos.find(item => item.codigo === dados.tamanho);
-    const massas = lista(dados.massa).map(id);
+    let tamanho;
+    for (const item of tamanhos) {
+        if (item.codigo === dados.tamanho) tamanho = item;
+    }
+    const massas = [];
+    for (const valor of lista(dados.massa)) massas.push(id(valor));
     const recheios = [];
     for (const valor of lista(dados.recheio)) {
         recheios.push(valor === '' ? null : id(valor));
@@ -45,15 +52,12 @@ async function guardar(utilizador, dados, editar = null) {
             await bloquearLivre(cliente, editar, utilizador);
             await preservar(cliente, editar);
         }
-        const ids = massas.concat(decoracoes, cobertura);
-        for (const recheio of recheios) {
-            if (recheio !== null) ids.push(recheio);
-        }
+        // O catálogo é pequeno. Os preços ficam estáveis durante a gravação.
         const resultado = await cliente.query(`
-            SELECT id_componente, nome, categoria, (preco * 100)::bigint AS centimos
-            FROM componentes WHERE ativo AND id_componente = ANY($1::int[])
+            SELECT id_componente, nome, categoria, preco
+            FROM componentes WHERE ativo = true
             ORDER BY id_componente FOR SHARE
-        `, [ids]);
+        `);
         const catalogo = {};
         for (const item of resultado.rows) {
             catalogo[item.id_componente] = item;
@@ -64,21 +68,29 @@ async function guardar(utilizador, dados, editar = null) {
             if (!item || item.categoria !== categoria) {
                 falhar('conflito', 'Uma opção já não está disponível. Volta a abrir o configurador.');
             }
-            return Number(item.centimos);
+            return Math.round(Number(item.preco) * 100);
         }
         let total = tamanho.preco * 100 + preco(cobertura, 'cobertura');
         for (let i = 0; i < massas.length; i++) {
-            total += preco(massas[i], 'massa') + (recheios[i] ? preco(recheios[i], 'recheio') : 0);
+            total += preco(massas[i], 'massa');
+            if (recheios[i]) total += preco(recheios[i], 'recheio');
         }
         const digitos = dados.numeroVelas ?? '';
-        const velas = decoracoes.filter(n => catalogo[n] && catalogo[n].nome.trim().toLowerCase() === 'vela');
-        if (typeof digitos !== 'string' || !/^[0-9]{0,3}$/.test(digitos) ||
-            (digitos && velas.length !== 1)) {
+        let vela = null;
+        let numeroDeVelas = 0;
+        for (const numero of decoracoes) {
+            const item = catalogo[numero];
+            if (item && item.nome.trim().toLowerCase() === 'vela') {
+                vela = numero;
+                numeroDeVelas++;
+            }
+        }
+        if (digitos !== '' && (!algarismos(digitos) || digitos.length > 3 || numeroDeVelas !== 1)) {
             falhar('invalido', 'Seleciona a vela e indica no máximo três algarismos.');
         }
         function quantidade(numero) {
             // Cada algarismo corresponde a uma vela.
-            if (velas.includes(numero) && digitos) return digitos.length;
+            if (numero === vela && digitos) return digitos.length;
             return 1;
         }
         for (const numero of decoracoes)
@@ -159,14 +171,20 @@ async function eliminarBolo(n, dono) {
 }
 
 async function listar(dono) {
-    const { rows } = await pool.query(`
-        SELECT b.*, EXISTS(SELECT 1 FROM pre_reservas r WHERE r.id_bolo=b.id_bolo
-          AND r.estado IN ('pendente','confirmada','preparacao','pronta')) AS bloqueado
-        FROM bolos b WHERE id_utilizador=$1 ORDER BY id_bolo DESC`, [dono]);
+    const bolos = await pool.query(
+        'SELECT * FROM bolos WHERE id_utilizador=$1 ORDER BY id_bolo DESC', [dono]);
+    const pedidos = await pool.query(
+        'SELECT id_bolo, estado FROM pre_reservas WHERE id_utilizador=$1', [dono]);
+    const bloqueados = {};
+    for (const pedido of pedidos.rows) {
+        if (passos[pedido.estado]) bloqueados[pedido.id_bolo] = true;
+    }
     const saida = [];
-    for (const b of rows)
-        if (!await hist.arquivado(b.id_bolo, dono))
-            saida.push(b);
+    for (const bolo of bolos.rows) {
+        if (await hist.arquivado(bolo.id_bolo, dono)) continue;
+        bolo.bloqueado = bloqueados[bolo.id_bolo] === true;
+        saida.push(bolo);
+    }
     return saida;
 }
 
@@ -177,7 +195,10 @@ async function detalhe(n, dono) {
     const dados = await composicao(pool, n);
     const reservas = await listarReservas(dono, null, n);
     dados.reservas = reservas;
-    dados.bloqueado = reservas.some(r => ['pendente','confirmada','preparacao','pronta'].includes(r.estado));
+    dados.bloqueado = false;
+    for (const pedido of reservas) {
+        if (passos[pedido.estado]) dados.bloqueado = true;
+    }
     return dados;
 }
 

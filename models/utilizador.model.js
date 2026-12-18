@@ -21,7 +21,7 @@ async function procurarPorId(id) {
 
 async function procurarPerfilPorId(id) {
     const conta = await procurarPorId(id);
-    return conta?.tipo_perfil;
+    if (conta) return conta.tipo_perfil;
 }
 
 async function criarCliente(nome, email, palavraPasse) {

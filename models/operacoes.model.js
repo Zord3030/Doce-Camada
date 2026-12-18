@@ -15,6 +15,7 @@ function id(valor) {
     return numero;
 }
 
+// Se uma operação falhar, desfazemos as alterações deste pedido.
 async function transacao(operacao) {
     const cliente = await pool.connect();
     try {

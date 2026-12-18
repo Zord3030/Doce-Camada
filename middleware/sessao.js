@@ -26,22 +26,11 @@ async function verificarSessao(req, res, next) {
     }
 }
 
-async function exigirConta(req, res, next) {
-    try {
-        const utilizador = req.session.utilizador;
-        if (!utilizador) {
-            return res.redirect(303, '/login');
-        }
-        const conta = req.conta || await utilizadoresModel.procurarPorId(utilizador.id);
-        if (!conta) {
-            return terminarSessao(req, res, next, '/login');
-        }
-        req.conta = conta;
-        next();
-    }
-    catch (erro) {
-        next(erro);
-    }
+// verificarSessao já procurou a conta ativa antes das rotas.
+function exigirConta(req, res, next) {
+    if (!req.session.utilizador || !req.conta)
+        return res.redirect(303, '/login');
+    next();
 }
 
 function exigirAdmin(req, res, next) {

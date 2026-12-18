@@ -1,4 +1,5 @@
 const componentesModel = require('../models/componente.model');
+const { precoValido } = require('./validacao');
 const categorias = [
     { valor: 'massa', titulo: 'Massas das camadas' },
     { valor: 'recheio', titulo: 'Recheios das camadas' },
@@ -42,15 +43,17 @@ function validarCampos(nome, preco) {
     if (!nome) {
         return 'Escreve o nome do componente.';
     }
-    if (!/^\d+(\.\d{1,2})?$/.test(preco)) {
-        return 'Indica um preço igual ou superior a zero, com até duas casas decimais.';
+    if (nome.length > 100) return 'O nome pode ter até 100 caracteres.';
+    if (!precoValido(preco)) {
+        return 'Indica um preço entre 0 e 999999,99, com até duas casas decimais.';
     }
     return '';
 }
 
 function lerId(req) {
     const id = Number(req.params.id);
-    return Number.isSafeInteger(id) && id > 0 ? id : null;
+    if (!Number.isInteger(id) || id < 1 || id > 2147483647) return null;
+    return id;
 }
 
 async function tratarErro(erro, res, next) {
@@ -76,7 +79,11 @@ async function adicionarComponente(req, res, next) {
         if (mensagem) {
             return await renderizarPagina(res, 400, mensagem, true);
         }
-        if (!categorias.some(item => item.valor === categoria)) {
+        let existe = false;
+        for (const item of categorias) {
+            if (item.valor === categoria) existe = true;
+        }
+        if (!existe) {
             return await renderizarPagina(res, 400, 'Categoria inválida.', true);
         }
         await componentesModel.criarComponente(nome, categoria, preco);

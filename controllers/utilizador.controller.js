@@ -1,4 +1,4 @@
-const { randomBytes } = require('node:crypto');
+const { tokenFormulario } = require('../middleware/pedidos');
 const gestao = require('../models/gestao.model');
 const mensagens = {
     reativar: 'Conta reativada.', desativar: 'Conta desativada.',
@@ -6,10 +6,10 @@ const mensagens = {
 };
 
 async function listar(req, res) {
-    req.session.tokenGestao ??= randomBytes(24).toString('hex');
+    const token = tokenFormulario(req, 'tokenGestao');
     const aviso = req.session.avisoGestao;
     delete req.session.avisoGestao;
-    res.render('admin/utilizadores', { todos: await gestao.listar(), token: req.session.tokenGestao, aviso });
+    res.render('admin/utilizadores', { todos: await gestao.listar(), token, aviso });
 }
 
 async function alterar(req, res) {
@@ -20,7 +20,8 @@ async function alterar(req, res) {
         !['desativar', 'reativar', 'repor'].includes(acao)) {
         return res.status(403).render('erro', { codigo: 403, texto: 'Pedido inválido. Volta à gestão de utilizadores.' });
     }
-    if (acao === 'repor' && !process.env.PALAVRA_PASSE_PADRAO?.trim()) {
+    const padrao = process.env.PALAVRA_PASSE_PADRAO || '';
+    if (acao === 'repor' && !padrao.trim()) {
         req.session.avisoGestao = 'Define PALAVRA_PASSE_PADRAO no .env e reinicia o servidor.';
         return res.redirect(303, '/admin/utilizadores');
     }
