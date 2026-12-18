@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<%- include('partials/bootstrap') %>
+<title>Doce Camada | Bolos personalizados</title>
+<link rel="stylesheet" href="/static/css/doce.css">
+<link rel="stylesheet" href="/static/css/inicio.css">
+</head>
+<body class="inicio">
+<%- include('partials/menu', { paginaInicial: true }) %>
+<main class="container" id="topo">
+<div class="vitrine row g-0 align-items-center">
+<div class="convite col-md-6">
+<small>Pastelaria personalizada</small>
+<h1>O teu bolo,<br><i>camada a <br>camada.</i></h1>
+<p>Escolhe as massas e os recheios, acrescenta uma decoração e vê o preço enquanto crias.</p>
+<div class="atalhos d-flex flex-wrap align-items-center gap-3">
+<a class="cta btn btn-primary rounded-pill" href="/bolos/novo">Criar o meu bolo &nbsp; →</a>
+<a href="<%= bolos.length ? '#sabores' : '#ajuda' %>"><%= bolos.length ? 'Explorar sabores' : 'Como funciona' %></a>
+</div>
+</div>
+<section aria-label="Sugestões de bolos" id="sugestoes" class="galeria col-md-6 carousel" data-bs-interval="false">
+<div class="carousel-inner" aria-live="polite">
+<% destaques.forEach((bolo,n)=>{ %>
+<article class="carousel-item slide cor<%= n % 3 %> <%= n === 0 ? 'active' : '' %>">
+<small>Inspiração &nbsp; / &nbsp; <%= String(n+1).padStart(2,'0') %> de <%= String(destaques.length).padStart(2,'0') %></small>
+<canvas width="960" height="692" data-sabores="<%= JSON.stringify(bolo.sabores) %>" aria-label="<%= bolo.nome %>" role="img"></canvas>
+<h2><%= bolo.nome %></h2>
+<p><%= bolo.sabores.join(' · ') %></p>
+<a href="/bolos/novo?ideia=<%= bolo.indice %>">Personalizar esta combinação ↗</a>
+</article><% }) %>
+<% if(!destaques.length){ %><article class="slide"><h2>Do que gostas mais?</h2><p>Explora os ingredientes disponíveis no configurador.</p></article><% } %>
+</div>
+<% if(destaques.length>1){ %>
+<button type="button" aria-label="Bolo anterior" id="antes" data-bs-target="#sugestoes" data-bs-slide="prev">←</button>
+<button type="button" aria-label="Bolo seguinte" id="depois" data-bs-target="#sugestoes" data-bs-slide="next">→</button>
+<% } %>
+</section>
+</div>
+<section class="passos row row-cols-1 row-cols-md-3 gy-3" aria-label="Como funciona">
+<article class="col d-flex gap-3"><span aria-hidden="true">1</span><div><h3>Escolhe a base</h3><p>Começa com uma sugestão ou cria o teu bolo de raiz.</p></div></article>
+<article class="col d-flex gap-3"><span aria-hidden="true">2</span><div><h3>Combina os sabores</h3><p>Sobrepõe até quatro massas, com ou sem recheio entre elas.</p></div></article>
+<article class="col d-flex gap-3"><span aria-hidden="true">3</span><div><h3>Escolhe a data</h3><p>Envia a pré-reserva e acompanha a confirmação na tua conta.</p></div></article>
+</section>
+<% if (bolos.length) { %>
+<section class="colecao" id="sabores">
+<small>Combinações para personalizar</small>
+<h2>Qual é o teu sabor preferido?</h2>
+<div class="filtros" role="radiogroup" aria-label="Filtrar por sabor">
+<label><input type="radio" name="sabor" value="" checked><span>Todos</span></label>
+<% for(const sabor of sabores){ %>
+<label><input type="radio" name="sabor" value="<%= sabor %>"><span><%= sabor %></span></label>
+<% } %>
+</div>
+<div class="grelha row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+<% for(const b of bolos){ %>
+<a class="ficha col card border-0 bg-transparent" href="/bolos/novo?ideia=<%= b.indice %>">
+<div><canvas width="960" height="692" data-sabores="<%= JSON.stringify(b.sabores) %>" aria-hidden="true"></canvas></div>
+<h3><span aria-hidden="true">↗</span><%= b.nome %></h3>
+<p><%= b.sabores.join(' · ') %></p>
+</a>
+<% } %>
+</div>
+</section><% } %>
+<section class="duvidas row align-items-start gy-3" id="ajuda">
+<div class="col-md-5"><small>Antes de encomendar</small><h2>Dúvidas frequentes</h2>
+<a href="<%= pessoa ? '/bolos' : '/login' %>"><%= pessoa ? 'Consultar os meus bolos' : 'Iniciar sessão' %> →</a></div>
+<div class="col-md-7">
+<details><summary>Preciso de conta para criar o bolo?</summary><p>Podes experimentar todas as combinações sem iniciar sessão. Para guardar ou pedir uma pré-reserva, entra na tua conta ou cria uma.</p></details>
+<details><summary>Posso fazer um bolo sem recheio?</summary><p>Sim. Podes juntar massas diretamente. Quando adicionas um recheio, escolhe outra massa por cima antes de aplicares a cobertura.</p></details>
+<details><summary>Como funcionam as velas numeradas?</summary><p>Seleciona Vela e escreve até três algarismos. Para o número 12 são duas velas, uma com o 1 e outra com o 2.</p></details>
+<details><summary>A data fica logo confirmada?</summary><p>O pedido fica pendente até ser analisado. Consulta o estado em «Os meus bolos».</p></details>
+</div>
+</section>
+<footer>Doce Camada · Bolos personalizados <a href="#topo">Voltar ao topo ↑</a></footer>
+</main>
+<script src="/static/js/bolo.js"></script>
+<script src="/static/js/inicio.js"></script>
+</body></html>

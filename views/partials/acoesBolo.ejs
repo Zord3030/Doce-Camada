@@ -1,0 +1,14 @@
+<div class="operacoes">
+<a class="btn btn-outline-primary botao" href="/bolos/<%= bolo.id_bolo %>/duplicar">Duplicar bolo</a>
+<% if(bloqueado){ %>
+<p class="aviso">A edição e a remoção ficam bloqueadas enquanto houver um pedido ativo.</p>
+<% }else{ %>
+<a class="btn btn-outline-primary botao" href="/bolos/<%= bolo.id_bolo %>/editar">Editar bolo</a>
+<%- include('confirmar', {
+    destino: '/bolos/' + bolo.id_bolo + '/eliminar',
+    acao: 'eliminar',
+    titulo: 'Eliminar bolo',
+    mensagem: 'Remover «' + bolo.nome_bolo + '» dos teus guardados? Os pedidos anteriores mantêm-se no histórico.'
+}) %>
+<% } %>
+</div>

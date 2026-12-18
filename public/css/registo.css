@@ -1,0 +1,4 @@
+main form, main label { display:grid; gap:.5rem; }
+main form { gap:1rem; }
+main h1 { margin-bottom:1.5rem; }
+main form + p { margin:1.25rem 0 0; }

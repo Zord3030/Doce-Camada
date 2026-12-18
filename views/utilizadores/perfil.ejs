@@ -1,0 +1,29 @@
+<%- include('../partials/cabecalho',{titulo:'Editar dados pessoais'}) %>
+<link rel="stylesheet" href="/static/css/perfil.css">
+<div class="perfil-form">
+<a href="/conta">← A minha conta</a>
+<h1>Editar dados pessoais</h1>
+<% if(sucesso){ %><p role="status" class="alert alert-success aviso feito">Alterações guardadas. <a href="/conta">Voltar à conta</a></p><% } %>
+<% if(erro){ %><p role="alert" class="alert alert-danger aviso"><%= erro %></p><% } %>
+<article class="card shadow-sm">
+<form method="post" action="/conta/editar">
+    <input type="hidden" name="chave" value="<%= chave %>">
+<input type="hidden" name="token" value="<%= token %>">
+<div class="row g-3">
+<label class="col-12">Nome<input class="form-control" name="nome" value="<%= dados.nome %>" maxlength="100" autocomplete="name" required></label>
+<label class="col-md-6">Email de acesso<input class="form-control" name="email" type="email" value="<%= dados.email %>" maxlength="100" autocomplete="email" required></label>
+<label class="col-md-6">Telefone (opcional)<input class="form-control" name="telefone" type="tel" value="<%= dados.telefone || '' %>" placeholder="+351 912 345 678" autocomplete="tel"></label>
+</div>
+<details>
+<summary>Alterar palavra-passe</summary>
+<p>Deixa os dois campos vazios para manter a palavra-passe atual.</p>
+<label>Nova palavra-passe<input class="form-control" name="nova" type="password" minlength="8" maxlength="256" autocomplete="new-password"></label>
+<label>Confirmar nova palavra-passe<input class="form-control" name="confirmacao" type="password" minlength="8" maxlength="256" autocomplete="new-password"></label>
+</details>
+<label>Palavra-passe atual<input class="form-control" type="password" name="atual" autocomplete="current-password" required></label>
+<p>Confirma a tua identidade para guardar. Mudar o email ou a palavra-passe termina as outras sessões.</p>
+<button class="btn btn-primary">Guardar alterações</button><a href="/conta">Cancelar</a>
+</form>
+</article></div>
+<script src="/static/js/perfil.js"></script>
+</main></body></html>

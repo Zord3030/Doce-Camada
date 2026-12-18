@@ -1,0 +1,17 @@
+<%- include('../partials/cabecalho',{titulo:'Os meus bolos'}) %>
+<link rel="stylesheet" href="/static/css/pedidos.css">
+<a href="/conta">← A minha conta</a>
+<h1>Os meus bolos</h1>
+<a class="btn btn-outline-primary botao" href="/bolos/reservas">As minhas pré-reservas →</a>
+<% if(aviso){ %><p role="status" class="alert alert-success aviso"><%= aviso %></p><% } %>
+<% if(!bolos.length){ %><p>Ainda não tens bolos guardados.</p><% } %>
+<div class="row row-cols-1 row-cols-md-2 g-3">
+<% for(const bolo of bolos){ %>
+<div class="col"><article class="card shadow-sm">
+<h2><a href="/bolos/<%= bolo.id_bolo %>"><%= bolo.nome_bolo %></a></h2>
+<p><%= Number(bolo.preco_total_estimado).toLocaleString('pt-PT',{style:'currency',currency:'EUR'}) %> · <%= bolo.bloqueado?'Com pré-reserva ativa':'Sem pré-reserva ativa' %></p>
+<%- include('../partials/acoesBolo',{bolo,bloqueado:bolo.bloqueado}) %>
+</article></div>
+<% } %>
+</div>
+</main></body></html>

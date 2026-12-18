@@ -1,0 +1,10 @@
+.administracao main { max-width: 1080px; padding: 2rem 1rem; margin: auto; }
+.administracao h2 { font: 1.65rem Georgia, serif; }
+.administracao label { display: grid; gap: .35rem; }
+.administracao .nav-link { color: #872841; }
+.administracao input[type="number"] { width: 7rem; }
+.administracao td input[type="text"] { min-width: 10rem; }
+.administracao section { scroll-margin-top: 1rem; }
+.administracao .acoes { min-width: 14rem; }
+.administracao .table { --bs-table-hover-bg: #fff8f4; }
+.administracao .table-responsive { overflow-x: auto; }

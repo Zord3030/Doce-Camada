@@ -1,0 +1,51 @@
+<%- include('../partials/cabecalho',{titulo:'Calendário de levantamentos'}) %>
+<link rel="stylesheet" href="/static/css/pedidos.css">
+<link rel="stylesheet" href="/static/css/calendario.css">
+<% const estados = fluxo.estados;
+ %>
+<div class="agenda">
+<a href="<%= base %>">← Ver pré-reservas em lista</a>
+<h1><%= admin?'Levantamentos':'Os meus levantamentos' %></h1>
+<div class="mes">
+<% if(anterior){ %><a aria-label="Mês anterior" href="?mes=<%= anterior %>">←</a><% } %>
+<h2><%= titulo %></h2>
+<% if(seguinte){ %><a aria-label="Mês seguinte" href="?mes=<%= seguinte %>">→</a><% } %>
+<a class="atalho" href="?mes=<%= hoje %>">Mês atual</a>
+<form method="get" action="<%= base %>/calendario">
+<input class="form-control" aria-label="Escolher mês" type="month" name="mes" value="<%= mes %>" min="1000-01" max="9999-12" required>
+<button class="btn btn-primary" type="submit">Ir</button>
+</form>
+</div>
+<div class="filtros" role="radiogroup" aria-label="Estado do pedido">
+<label><input type="radio" name="estado" value="" checked><span>Todos · <%= pedidosMes.length %></span></label>
+<% for(const [estado,nome] of Object.entries(estados)){ %>
+<label><input type="radio" name="estado" value="<%= estado %>"><span><i class="marcaDia <%= estado %>"></i><%= nome %> · <%= pedidosMes.filter(p=>p.estado===estado).length %></span></label>
+<% } %>
+</div>
+<div class="grelha">
+<% for(const nome of ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom']){ %><strong><%= nome %></strong><% } %>
+<% for(let i=0;i<inicio;i++){ %><div></div><% } %>
+<% for(const d of dias){ %>
+<button type="button" class="secundario dia <%= d.hoje?'hoje':'' %>" data-dia="<%= d.numero %>" aria-pressed="false" aria-label="<%= d.numero %> de <%= titulo %>">
+<b><%= d.numero %></b>
+<span class="contagens">
+<% for(const [estado,nome] of Object.entries(estados)){
+const n=d.pedidos.filter(p=>p.estado===estado).length;
+if(n){ %><span data-estado="<%= estado %>" class="<%= estado %>" title="<%= nome %>"><%= n %></span><% }} %>
+</span></button>
+<% } %>
+</div>
+<div class="cabDia"><h2 id="tituloDia" aria-live="polite">Pedidos do mês</h2><button type="button" id="limpar" class="btn btn-outline-primary secundario" hidden>Ver o mês inteiro</button></div>
+<p id="vazio" <%= pedidosMes.length?'hidden':'' %>>Não há pré-reservas para esta seleção.</p>
+<% for(const d of dias){ for(const r of d.pedidos){ %>
+<article class="card shadow-sm pedido" data-numero="<%= d.numero %>" data-estado="<%= r.estado %>">
+<div><small><%= r.entrega %></small>
+<h3><a href="<%= base %>/<%= r.id_reserva %>"><%= r.nome_bolo %> ↗</a></h3>
+<% if(admin){ %><p><%= r.cliente %><%= r.oculta?' · Oculta pelo cliente':'' %></p><% } %>
+<p><%= r.codigo_reserva %> · <%= Number(r.preco_final).toLocaleString('pt-PT',{style:'currency',currency:'EUR'}) %></p></div>
+<%- include('../partials/estado',{r}) %>
+</article>
+<% }} %>
+</div>
+<script src="/static/js/calendario.js"></script>
+</main></body></html>

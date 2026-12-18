@@ -1,0 +1,7 @@
+.perfil-form{max-width:660px;margin:auto}
+.perfil-form label{font-weight:600;gap:6px}
+.perfil-form input{font-weight:400}
+.perfil-form details{border-block:1px solid #ecdad3;padding:18px 0;margin:20px 0}
+.perfil-form summary{font-weight:600;cursor:pointer;color:var(--vinho)}
+.perfil-form button{margin:12px 18px 4px 0}
+.perfil-form .feito{background:#e5f1e7;color:#235339}

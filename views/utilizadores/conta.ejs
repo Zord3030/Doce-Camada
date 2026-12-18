@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+<%- include('../partials/bootstrap') %>
+    <title>A minha conta | Doce Camada</title>
+
+    <link rel="stylesheet" href="/static/css/conta.css">
+<link rel="stylesheet" href="/static/css/doce.css">
+</head>
+<body class="conta">
+<%- include('../partials/menu') %>
+    <main class="container card shadow-sm">
+        <h1>A minha conta</h1>
+
+        <p><strong>Nome</strong> · <%= conta.nome %></p>
+        <p><strong>Email</strong> · <%= conta.email %></p>
+        <p><strong>Telefone</strong> · <%= conta.telefone || 'Não indicado' %></p>
+        <div class="list-group my-4">
+            <a class="list-group-item list-group-item-action" href="/conta/editar">Editar dados pessoais</a>
+            <a class="list-group-item list-group-item-action" href="/bolos">Os meus bolos</a>
+            <a class="list-group-item list-group-item-action" href="/bolos/reservas">As minhas pré-reservas</a>
+            <a class="list-group-item list-group-item-action" href="/bolos/reservas/calendario">Calendário de levantamentos</a>
+            <% if (conta.tipo_perfil === 'admin') { %>
+                <a class="list-group-item list-group-item-action" href="/admin">Abrir administração</a>
+            <% } %>
+        </div>
+        <a class="btn btn-primary mb-3" href="/bolos/novo">Criar o meu bolo</a>
+        </nav>
+
+        <form method="post" action="/logout">
+    <input type="hidden" name="chave" value="<%= chave %>">
+            <button class="btn btn-primary" type="submit">Terminar sessão</button>
+        </form>
+
+        <% if (erro) { %>
+            <p class="alert alert-danger" role="alert"><%= erro %></p>
+        <% } %>
+
+        <% if (conta.tipo_perfil === 'cliente') { %>
+            <% if (pedido) { %>
+                <section aria-labelledby="titulo-confirmacao">
+                    <h2 id="titulo-confirmacao">Confirmar desativação</h2>
+
+                    <p>
+                        Confirmaste o email <strong><%= pedido.email %></strong>.
+                        A sessão vai terminar e deixarás de poder entrar. Os teus dados, bolos e pré-reservas ficam guardados.
+                    </p>
+
+                    <p id="contagem" data-restante="<%= restanteMs %>">
+                        <% if (restanteMs > 0) { %>
+                            Aguarda <%= Math.ceil(restanteMs / 1000) %> segundos.
+                        <% } else { %>
+                            Já podes confirmar a desativação.
+                        <% } %>
+                    </p>
+
+                    <div class="acoes">
+                        <form method="post" action="/conta/desativar">
+    <input type="hidden" name="chave" value="<%= chave %>">
+                            <input type="hidden" name="token" value="<%= pedido.token %>">
+
+                            <button id="apagar" class="btn btn-outline-danger apagar" type="submit"
+                                    <%= restanteMs > 0 ? 'disabled' : '' %>>
+                                Confirmar desativação
+                            </button>
+                        </form>
+
+                        <form method="post" action="/conta/desativar/cancelar">
+    <input type="hidden" name="chave" value="<%= chave %>">
+                            <button class="btn btn-primary" type="submit">Cancelar</button>
+                        </form>
+                    </div>
+
+                    <noscript>
+                        <p>Quando passarem 15 segundos, atualiza a página para confirmar.</p>
+                    </noscript>
+                </section>
+            <% } else { %>
+                <details <%= mostrarAviso ? 'open' : '' %>>
+                    <summary>Desativar a minha conta</summary>
+
+                    <p>
+                        Vais perder o acesso à conta. Os teus dados, bolos e pré-reservas ficam guardados e o email continua associado à conta. Para continuar, confirma o teu email e aguarda 15 segundos.
+                    </p>
+
+                    <form method="post" action="/conta/desativar/confirmar-email">
+    <input type="hidden" name="chave" value="<%= chave %>">
+                        <label>
+                            Email atual da conta
+                            <input class="form-control" type="email" name="email" required>
+                        </label>
+
+                        <button class="btn btn-primary" type="submit">Confirmar email</button>
+                    </form>
+                </details>
+            <% } %>
+        <% } %>
+    </main>
+
+    <script src="/static/js/conta.js"></script>
+</body>
+</html>

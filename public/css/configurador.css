@@ -1,0 +1,212 @@
+* { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #faf7f4;
+            color: #382d29;
+            font-family: Arial, sans-serif;
+            line-height: 1.5;
+        }
+
+        main {
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 28px 18px;
+        }
+
+        a { color: #71413c; }
+        h1 { margin: 12px 0 20px; }
+        h2 { margin: 0 0 14px; font-size: 1.2rem; }
+        h3 { margin: 16px 0 4px; font-size: 1rem; }
+
+        .configurador {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        section, aside {
+            margin-bottom: 16px;
+            padding: 20px;
+            border: 1px solid #e4d7cf;
+            border-radius: 12px;
+            background: white;
+        }
+
+        .campos {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        label.campo { display: grid; gap: 5px; }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
+
+        fieldset {
+            min-width: 0;
+            margin: 0 0 14px;
+            padding: 14px;
+            border: 1px solid #e4d7cf;
+            border-radius: 8px;
+        }
+
+        legend { font-weight: bold; }
+
+        .remover {
+            margin-top: 12px;
+            background: white;
+            color: #71413c;
+        }
+
+        .opcao { display: block; margin: 6px 0; }
+
+        aside {
+            position: sticky;
+            top: 16px;
+            background: #fffaf5;
+            overflow-wrap: anywhere;
+        }
+
+        aside p, aside ol, aside ul { margin: 4px 0 12px; }
+        aside ol, aside ul { padding-left: 22px; }
+
+        .total {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            border-top: 1px solid #d5beb1;
+            padding-top: 14px;
+            font-weight: bold;
+        }
+
+        #total { color: #71413c; font-size: 1.4rem; }
+
+        @media (max-width: 760px) {
+            .configurador, .campos { grid-template-columns: 1fr; }
+            aside { position: static; }
+        }
+
+        .acoes { display: grid; gap: 10px; margin-top: 16px; }
+        .acoes button { width: 100%; font-weight: bold; }
+        .secundario { background: white; color: #71413c; }
+        #pedido label { display: grid; gap: 4px; margin: 10px 0; }
+        #pedido input, #pedido textarea {
+            min-width: 0; width: 100%; padding: 8px; font: inherit;
+            border: 1px solid #ad9c92; border-radius: 6px;
+        }
+        aside { max-height: calc(100dvh - 32px); overflow-y: auto; }
+        @media (max-width: 760px) { aside { max-height: none; } }
+    
+        #miniatura { text-align:center; font-size:12px; color:#72414c; margin:0 auto 10px; }
+        #miniatura canvas { display:block; width:100%; max-height:190px; object-fit:contain; }
+        #opcaoVelas { margin-top:14px; }
+        #opcaoVelas p { font-size:14px; }
+        @media(max-width:760px){
+            #miniatura {position:sticky;top:0;z-index:3;background:#faeae6;border-radius:20px;padding:4px;}
+            #miniatura canvas {max-height:min(20vh,145px);}
+            html {scroll-padding-top:190px;}
+        }
+        @media(min-width:761px){
+            .novo aside {display:flex;flex-direction:column;}
+            .novo aside .total {order:-1;}
+            .novo aside .acoes {order:-1;margin-bottom:12px;}
+            .novo aside #miniatura {order:-2;width:100%;}
+        }
+        .acoes [hidden]{display:none!important}
+
+.configurador > *, .campos > *, #camadas { min-width: 0; }
+.novo select { text-overflow: ellipsis; }
+@media (min-width:761px) and (max-width:1024px) {
+    .novo .configurador { grid-template-columns: minmax(0, 1fr) minmax(255px, 38%); gap: 14px; }
+    .novo .campos { grid-template-columns:1fr; }
+    .novo section, .novo aside { padding:16px; }
+}
+@media (max-width:760px) {
+    .novo main { padding:18px 12px; }
+    .novo #miniatura { top:0; }
+    .novo #miniatura canvas { max-height:min(18dvh,130px); }
+    .novo aside { position:static; max-height:none; overflow:visible; }
+    .novo fieldset { padding:12px; }
+    .novo .total { flex-wrap:wrap; }
+}
+@media (max-height:480px) {
+    .novo #miniatura { position:static; }
+    html { scroll-padding-top:12px; }
+}
+.novo .ajuda-camadas, .novo #estado-cobertura {
+    color: #70545b;
+    font-size: .95rem;
+    line-height: 1.5;
+}
+.novo .ajuda-camadas { margin: 0 0 1.15rem; }
+.novo #camadas fieldset {
+    background: #fffcfa;
+    padding: 1rem;
+    border-radius: 1rem;
+    margin-bottom: 1rem;
+}
+.novo #camadas legend {
+    color: var(--vinho);
+    padding: 0 .4rem;
+    font-size: .95rem;
+}
+.novo #camadas .campos:has(label[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.novo #aviso-massa:empty, .novo #camadas label[hidden] { display: none; }
+.novo .dica-camada {
+    color: #76243c;
+    padding-left: .8rem;
+    border-left: 3px solid #bb7084;
+    margin: 0 0 1rem;
+}
+.novo #adicionar-camada {
+    align-self: flex-start;
+    border: 1px solid #a95068;
+    color: #80233f;
+    background: white;
+}
+.novo #adicionar-camada:hover:not(:disabled) { background: #faeae6; }
+.novo #adicionar-camada:disabled {
+    opacity: 1;
+    color: #736365;
+    border-color: #e2d7d4;
+    background: #f7f3f1;
+}
+.novo .rotulo-cobertura {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin-bottom: .3rem;
+}
+.novo #estado-topo {
+    border-radius: 1rem;
+    color: #774253;
+    background: #f8eae6;
+    font-size: .8rem;
+    font-weight: 500;
+    padding: .25rem .7rem;
+}
+body.novo #cobertura:disabled {
+    display: block;
+    opacity: 1;
+    color: #716164;
+    background-color: #f8f5f3;
+    border: 1px solid #e6dad6;
+    cursor: not-allowed;
+}
+body.novo #cobertura, body.novo #camadas select {
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%23872841' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-position: right 1rem center;
+    background-size: 13px auto;
+    background-repeat: no-repeat;
+    appearance: none;
+}
+.novo #estado-cobertura { margin: .6rem 0 0; font-size: .9rem; }

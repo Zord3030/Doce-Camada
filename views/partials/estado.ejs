@@ -1,0 +1,37 @@
+<%
+    const etapas = Object.keys(fluxo.estados).slice(0, 5);
+    const atual = etapas.indexOf(r.estado);
+%>
+
+<div class="estado-pedido">
+
+    <span class="badge rounded-pill etiqueta <%= r.estado %>">
+        <%= fluxo.estados[r.estado] %>
+    </span>
+
+    <% if (!admin && atual >= 0) { %>
+
+        <div class="progress mt-2"
+             role="progressbar"
+             aria-label="Etapa do pedido"
+             aria-valuemin="0"
+             aria-valuemax="5"
+             aria-valuenow="<%= atual + 1 %>"
+             aria-valuetext="<%= fluxo.estados[r.estado] %>">
+
+            <div class="progress-bar <%= r.estado %> etapa-<%= atual + 1 %>">
+            </div>
+
+        </div>
+
+        <small>
+            Etapa <%= atual + 1 %> de 5
+
+            <% if (atual < 4) { %>
+                · A seguir: <%= fluxo.estados[etapas[atual + 1]] %>
+            <% } %>
+        </small>
+
+    <% } %>
+
+</div>

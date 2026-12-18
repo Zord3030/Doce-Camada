@@ -1,0 +1,30 @@
+<% const ativo = fluxo.podeCancelar(r.estado, admin);
+   const passo = fluxo.passos[r.estado]; %>
+<div class="operacoes">
+<% if (!naFicha) { %>
+<a class="btn btn-outline-primary botao" href="<%= base %>/<%= r.id_reserva %>">Ver detalhes do bolo</a>
+<% } %>
+<% if(admin && passo){ %>
+<form method="post" action="<%= base %>/<%= r.id_reserva %>">
+    <input type="hidden" name="chave" value="<%= chave %>">
+<input type="hidden" name="token" value="<%= token %>">
+<button class="btn btn-primary" name="acao" value="<%= passo.acao %>"><%= passo.texto %></button>
+</form>
+<% } %>
+<% if (ativo || r.estado === 'cancelada') {
+    let acao = 'cancelar';
+    let titulo = 'Cancelar pré-reserva';
+    let mensagem = 'O pedido fica cancelado para ambas as partes. O bolo continua guardado.';
+    if (!ativo && admin) {
+        acao = 'eliminar';
+        titulo = 'Eliminar definitivamente';
+        mensagem = 'A ficha e o pedido serão eliminados para ambas as partes. O bolo guardado não será eliminado.';
+    } else if (!ativo) {
+        acao = 'ocultar';
+        titulo = 'Ocultar do meu histórico';
+        mensagem = 'O pedido deixa de aparecer na tua conta. A administração mantém o histórico.';
+    }
+%>
+<%- include('confirmar', { destino: base + '/' + r.id_reserva, acao, titulo, mensagem }) %>
+<% } %>
+</div>

@@ -1,0 +1,48 @@
+[hidden]{display:none!important}
+.inicio .vitrine{margin:32px 0 42px}
+.inicio .convite{padding:0 6% 0 0}
+.inicio h1{font-size:clamp(52px,6.6vw,89px)}
+.inicio .convite p{max-width:385px}
+.inicio .slide{padding:28px 15px 34px}
+.inicio .slide canvas{display:block;width:82%;max-width:445px;margin:-6% auto 5px}
+.inicio .galeria button{top:36%;z-index:1}
+.inicio .galeria button:hover{background:#fff}
+.atalhos a{font-weight:600}
+.passos{padding:26px 0;border-block:1px solid var(--linha)}
+.passos article {display:flex;align-items:flex-start;gap:1rem}
+.passos article > span {
+    display:grid;
+    place-items:center;
+    flex:0 0 2.6rem;
+    height:2.6rem;
+    border-radius:50%;
+    white-space:nowrap;
+    background:#f6e2de;
+    color:var(--vinho);
+    font:600 1.15rem/1 Georgia,serif;
+}
+.passos article > div {min-width:0}
+.passos h3{margin:0 0 5px;font-size:17px}
+.passos p,.ficha p{font-size:15px;color:#705354;margin:0}
+.colecao{margin:54px auto;scroll-margin-top:24px}
+.colecao h2,.duvidas h2{font:normal clamp(32px,4vw,47px)/1.1 Georgia;letter-spacing:-.04em;margin:8px 0 20px}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.filtros label{position:relative;cursor:pointer}
+.filtros input{position:absolute;opacity:0}
+.filtros span{display:block;padding:9px 17px;border-radius:28px;border:1px solid #d8c6c1;font-size:14px}
+.filtros input:checked+span{background:var(--vinho);color:white;border-color:var(--vinho)}
+.filtros input:focus-visible+span{outline:3px solid #a34a58;outline-offset:3px}
+.ficha{text-decoration:none;display:block;color:var(--tinta)}
+.ficha div{border-radius:20px;overflow:hidden;background:#f8dfdb;aspect-ratio:1.75;display:grid;place-items:center}
+.ficha:nth-child(3n+2) div{background:#efdbcd}
+.ficha:nth-child(3n) div{background:#fae9c6}
+.ficha canvas{width:78%;margin-top:-11%;transition:transform .25s}
+.ficha:hover canvas{transform:scale(1.055)}
+.ficha h3{font:normal 26px Georgia;margin:13px 0 6px;letter-spacing:-.03em}
+.ficha h3 span{color:var(--vinho);float:right;font-size:22px}
+.duvidas{background:#f8eae4;border-radius:26px;padding:clamp(20px,4vw,48px);margin-bottom:42px}
+.duvidas summary{cursor:pointer;font-weight:600;padding:15px 0}
+.duvidas details+details{border-top:1px solid #e3c9c4}
+.duvidas p{margin:0 0 18px}
+@media(max-width:850px){.inicio .convite{padding:0}.duvidas h2{margin-bottom:0}}
+@media(max-width:540px){.inicio .slide canvas{width:78%}.inicio .galeria button{top:28%}.inicio .vitrine{margin-top:20px}.filtros span{padding:7px 12px}}

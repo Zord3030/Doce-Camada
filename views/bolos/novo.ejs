@@ -1,0 +1,186 @@
+<%
+    const moeda = new Intl.NumberFormat('pt-PT', {
+        style: 'currency',
+        currency: 'EUR'
+    });
+
+    function centimos(preco) {
+        return Math.round(Number(preco) * 100);
+    }
+%>
+<% const edicao = typeof editarId !== "undefined" && editarId;
+   const copia = typeof copiarId !== 'undefined' && copiarId;
+   const tituloBolo = copia ? 'Duplicar bolo' : edicao ? 'Editar bolo' : 'Criar o meu bolo'; %>
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+<%- include('../partials/bootstrap') %>
+    <title><%= tituloBolo %> | Doce Camada</title>
+
+    <link rel="stylesheet" href="/static/css/configurador.css">
+<link rel="stylesheet" href="/static/css/doce.css">
+</head>
+<body class="novo">
+<%- include('../partials/menu') %>
+    <main class="container">
+        <a href="/">← Voltar ao início</a>
+        <h1><%= tituloBolo %></h1>
+        <% if(copia){ %>
+        <p class="aviso">Esta cópia usa os preços atuais. O bolo original e as suas pré-reservas ficam intactos.</p>
+        <% if(inativos){ %><p role="alert" class="alert alert-danger aviso">Alguns ingredientes já não estão disponíveis. Revê a composição antes de guardar.</p><% } %>
+        <a href="/bolos/<%= copia %>">Cancelar cópia</a>
+        <% } %>
+        <% if(edicao){ %><p class="aviso">O preço é recalculado com os valores atuais. Os pedidos anteriores mantêm a composição original.</p>
+        <% if(inativos){ %><p role="alert" class="alert alert-danger aviso">Alguns ingredientes deixaram de estar disponíveis. Revê as escolhas antes de guardar.</p><% } %>
+        <a href="/bolos/<%= edicao %>">Cancelar edição</a><% } %>
+        <% if (!pessoa) { %><p class="aviso">Experimenta à vontade. Só precisas de iniciar sessão para guardar ou pedir uma pré-reserva.</p>
+        <% } else if (inicial && inicial.acao) { %><p class="aviso">Retomámos o teu bolo. Revê as escolhas e confirma no resumo.</p><% } %>
+        <div hidden id="dados" data-dono="<%= pessoa ? pessoa.id : 'visitante' %>" data-modo="<%= edicao ? 'editar-'+edicao : copia ? 'copiar-'+copia : 'novo' %>" data-bolo="<%= JSON.stringify(inicial) %>"></div>
+
+        <div id="miniatura">
+            <canvas width="960" height="692" role="img" aria-label="Pré-visualização do bolo"></canvas>
+            <span>Vista em corte</span>
+        </div>
+        <form method="post" action="<%= edicao ? '/bolos/'+edicao+'/editar' : '/bolos' %>" class="configurador">
+            <input type="hidden" name="rascunhoId">
+            <input type="hidden" name="totalVisto">
+    <input type="hidden" name="chave" value="<%= chave %>">
+            <% if(edicao){ %><input type="hidden" name="token" value="<%= token %>"><% } %>
+            <div id="escolhas">
+                <section class="card shadow-sm">
+                    <h2>O meu bolo</h2>
+
+                    <div class="campos">
+                        <label class="campo">
+                            Nome do bolo
+                            <input class="form-control" id="nome-bolo" name="nome" required maxlength="120" type="text"
+                                   placeholder="Ex.: Bolo de aniversário">
+                        </label>
+
+                        <label class="campo">
+                            Tamanho e preço base
+                            <select class="form-select" id="tamanho" name="tamanho" required>
+                                <option value="">Escolher tamanho</option>
+
+                                <% tamanhos.forEach(function (item) { %>
+                                    <option data-nome="<%= item.nome %>" value="<%= item.codigo %>"
+                                            data-centimos="<%= centimos(item.preco) %>">
+                                        <%= item.nome %> · <%= moeda.format(item.preco) %>
+                                    </option>
+                                <% }); %>
+                            </select>
+                        </label>
+                    </div>
+                </section>
+
+                <section class="card shadow-sm">
+                    <h2>Camadas</h2>
+
+                    <p class="ajuda-camadas">Escolhe a primeira massa. Depois podes acrescentar outra, com ou sem recheio entre as duas.</p>
+                    <p class="dica-camada" id="aviso-massa" hidden role="status"></p>
+
+                    <div id="camadas"></div>
+
+                    <button class="btn btn-outline-primary" id="adicionar-camada" type="button"
+                            <%= massas.length ? '' : 'disabled' %>>
+                        + Adicionar outra massa
+                    </button>
+                </section>
+
+                <section class="card shadow-sm">
+                    <h2>Cobertura</h2>
+
+                    <% if (coberturas.length) { %>
+                        <label class="campo campo-cobertura">
+                            <span class="rotulo-cobertura">Cobertura do bolo <span id="estado-topo">A aguardar massa</span></span>
+                            <select class="form-select" id="cobertura" name="cobertura" aria-describedby="estado-cobertura" required disabled>
+                                <option value="">Escolher cobertura</option>
+
+                                <% coberturas.forEach(function (item) { %>
+                                    <option data-nome="<%= item.nome %>" value="<%= item.id_componente %>"
+                                            data-centimos="<%= centimos(item.preco) %>">
+                                        <%= item.nome %> · <%= moeda.format(item.preco) %>
+                                    </option>
+                                <% }); %>
+                            </select>
+                        </label>
+                        <p id="estado-cobertura" role="status">Escolhe a primeira massa para ativar a cobertura.</p>
+                    <% } else { %>
+                        <p>De momento, não há coberturas disponíveis.</p>
+                    <% } %>
+                </section>
+
+                <section class="card shadow-sm">
+                    <h2>Decorações</h2>
+
+                    <% if (decoracoes.length) { %>
+                        <% decoracoes.forEach(function (item) { %>
+                            <label class="opcao">
+                                <input class="form-check-input" type="checkbox" name="decoracao"
+                                       data-nome="<%= item.nome %>" value="<%= item.id_componente %>"
+                                       data-centimos="<%= centimos(item.preco) %>">
+                                <%= item.nome %> · <%= moeda.format(item.preco) %>
+                            </label>
+                        <% }); %>
+                    <% } else { %>
+                        <p>De momento, não há decorações disponíveis.</p>
+                    <% } %>
+                    <div id="opcaoVelas" hidden>
+                        <label class="campo">Número das velas (opcional)
+                            <input class="form-control" name="numeroVelas" id="numeroVelas" type="text" inputmode="numeric"
+                                autocomplete="off" maxlength="3" pattern="[0-9]{1,3}" placeholder="Ex. 12" disabled>
+                        </label>
+                        <p>Até três algarismos, uma vela por algarismo. Deixa em branco para uma vela simples.</p>
+                    </div>
+                </section>
+            </div>
+
+            <%- include('../partials/resumo',{edicao,copia}) %>
+        </form>
+    </main>
+
+    <template id="modelo-camada">
+        <fieldset>
+            <legend>Camada</legend>
+
+            <div class="campos">
+                <label class="campo">
+                    Massa
+                    <select class="form-select massa" name="massa" required>
+                        <option value="">Escolher massa</option>
+
+                        <% massas.forEach(function (item) { %>
+                            <option data-nome="<%= item.nome %>" value="<%= item.id_componente %>"
+                                    data-centimos="<%= centimos(item.preco) %>">
+                                <%= item.nome %> · <%= moeda.format(item.preco) %>
+                            </option>
+                        <% }); %>
+                    </select>
+                </label>
+
+                <label class="campo">
+                    Recheio por cima (opcional)
+                    <select class="form-select recheio" name="recheio">
+                        <option value="">Sem recheio</option>
+
+                        <% recheios.forEach(function (item) { %>
+                            <option data-nome="<%= item.nome %>" value="<%= item.id_componente %>"
+                                    data-centimos="<%= centimos(item.preco) %>">
+                                <%= item.nome %> · <%= moeda.format(item.preco) %>
+                            </option>
+                        <% }); %>
+                    </select>
+                </label>
+            </div>
+
+            <button type="button" class="btn btn-outline-danger remover">Remover camada</button>
+        </fieldset>
+    </template>
+
+    <script src="/static/js/bolo.js?v=4"></script>
+    <script src="/static/js/precos.js"></script>
+<script src="/static/js/configurador.js"></script>
+</body>
+</html>

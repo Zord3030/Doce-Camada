@@ -1,0 +1,35 @@
+<%- include('../partials/cabecalho',{titulo:bolo.nome_bolo}) %>
+<link rel="stylesheet" href="/static/css/pedidos.css">
+<a href="/bolos">← Os meus bolos</a>
+<h1><%= bolo.nome_bolo %></h1>
+<% if(aviso){ %><p role="status" class="alert alert-success aviso"><%= aviso %></p><% } %>
+<article class="card shadow-sm">
+<div id="receita-guardada">
+<%- include('../partials/composicao') %>
+<strong>Total guardado · <%= Number(bolo.preco_total_estimado).toLocaleString('pt-PT',{style:'currency',currency:'EUR'}) %></strong></div>
+<%- include('../partials/acoesBolo') %>
+</article>
+<% if(!bloqueado){ %>
+<article class="card shadow-sm">
+<h2>Pedir pré-reserva</h2>
+<form method="post" action="/bolos/<%= bolo.id_bolo %>/reservas">
+    <input type="hidden" name="chave" value="<%= chave %>">
+<input type="hidden" name="token" value="<%= token %>">
+<p>O dia escolhido deve começar daqui a pelo menos 48 horas.</p>
+<input type="hidden" name="totalVisto" value="<%= Math.round(Number(bolo.preco_total_estimado)*100) %>">
+<label>Data pretendida<input class="form-control" type="date" name="data" required></label>
+<label>Observações (opcional)<textarea class="form-control" name="observacoes" rows="3"></textarea></label>
+<button class="btn btn-primary">Rever pedido</button>
+</form>
+</article>
+<% } %>
+<h2>Pré-reservas deste bolo</h2>
+<a href="/bolos/reservas">Ver todos os meus pedidos</a>
+<% for(const r of reservas){ %>
+<article class="card shadow-sm"><p><strong><%= r.nome_bolo %></strong> · <%= r.entrega %></p><%- include('../partials/estado',{r}) %>
+<p><%= r.codigo_reserva %></p>
+<%- include('../partials/acoes',{r,naFicha:false}) %>
+</article>
+<% } %>
+<div hidden id="limpar-rascunho" data-id="<%= limpar %>"></div>
+</main></body></html>

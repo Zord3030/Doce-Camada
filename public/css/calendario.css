@@ -1,0 +1,42 @@
+.agenda [hidden]{display:none!important}
+.agenda .mes,.agenda .mes form,.agenda .filtros,.agenda .pedido,.agenda .cabDia{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.agenda .mes h2{margin:0;font:normal clamp(22px,3vw,30px) Georgia}
+.agenda .mes h2:first-letter{text-transform:uppercase}
+.mes form{margin-left:auto}
+.mes a{font-size:23px;text-decoration:none}
+.mes a.atalho{font-size:14px;text-decoration:underline}
+body.cabecalho .agenda .mes input{width:auto;padding:8px}
+body.cabecalho .agenda .mes button{padding:10px 18px}
+.agenda .filtros{gap:7px;margin:18px 0}
+.agenda .filtros label{position:relative;margin:0;cursor:pointer}
+.filtros input{position:absolute;opacity:0}
+.filtros span{border:1px solid #dfcec6;border-radius:22px;padding:8px 13px;font-size:14px;background:white}
+.filtros input:checked+span{border-color:var(--vinho);box-shadow:0 0 0 1px var(--vinho)}
+.filtros input:focus-visible+span{outline:3px solid #8e344b;outline-offset:3px}
+.marcaDia{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.agenda .pendente{background:#ffdf9a;color:#663c00}
+.agenda .confirmada{background:#bce4c7;color:#173c24}
+.agenda .cancelada{background:#f9c4c0;color:#7a1c26}
+.grelha{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.grelha strong{font-size:13px;color:#785b59;padding:8px 0}
+body.cabecalho .agenda .grelha button.dia{background:white;border:1px solid #e8d8d1;color:#42232d;border-radius:13px;min-height:77px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:5px}
+body.cabecalho .agenda .grelha button.hoje{border:2px solid #88273f}
+body.cabecalho .agenda .grelha button.dia[aria-pressed=true]{background:#872841;color:white}
+.contagens{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
+.contagens span{padding:1px 5px;font-size:12px;border-radius:9px}
+.agenda .cabDia,.agenda .pedido{justify-content:space-between}
+.agenda .pedido{padding:18px;margin:10px 0}
+.agenda h3,.agenda p{margin:3px 0}
+.agenda .cabDia{margin-top:24px}
+@media(max-width:630px){.mes form{margin-left:0}.grelha{gap:3px}body.cabecalho .agenda .grelha button.dia{padding:3px;min-height:66px}.contagens span{font-size:11px;padding:0 3px}.filtros span{font-size:13px;padding:7px 10px}.agenda .pedido>div{min-width:0}}
+
+@media (max-width: 575px) {
+    .agenda .mes form { width:100%; margin:0; display:grid; grid-template-columns:minmax(0,1fr) auto; }
+    body.cabecalho .agenda .mes input { width:100%; min-width:0; }
+    .agenda .mes, .agenda .filtros { gap:8px; }
+    .agenda .filtros span { display:block; font-size: .8rem; padding: 6px 9px; }
+    .agenda .grelha { gap: 3px; }
+    .agenda .grelha strong { font-size:.72rem; }
+    body.cabecalho .agenda .grelha button.dia { padding: 5px 1px; min-width:0; min-height:56px; gap:3px; border-radius:9px; }
+    .agenda .contagens span { font-size:.68rem; padding:1px 3px; }
+}

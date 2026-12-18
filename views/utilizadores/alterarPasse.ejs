@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<%- include('../partials/bootstrap') %>
+<title>Alterar palavra-passe | Doce Camada</title>
+<link rel="stylesheet" href="/static/css/doce.css">
+<link rel="stylesheet" href="/static/css/alterarPasse.css">
+</head>
+<body class="login">
+<main class="container card shadow-sm">
+<h1>Escolhe uma nova palavra-passe</h1>
+<p>A administração repôs a tua palavra-passe. Para continuar, define uma palavra-passe pessoal e diferente da temporária.</p>
+<% if (erro) { %><p class="alert alert-danger aviso" role="alert"><%= erro %></p><% } %>
+<form method="post" action="/alterar-palavra-passe">
+    <input type="hidden" name="chave" value="<%= chave %>">
+<input type="hidden" name="token" value="<%= token %>">
+<label>Nova palavra-passe (mínimo 8 caracteres)
+<input class="form-control" type="password" name="nova" autocomplete="new-password" minlength="8" maxlength="256" required></label>
+<label>Confirmar nova palavra-passe
+<input class="form-control" type="password" name="confirmacao" autocomplete="new-password" minlength="8" maxlength="256" required></label>
+<button class="btn btn-primary" type="submit">Guardar e voltar ao login</button>
+</form>
+<form method="post" action="/logout">
+    <input type="hidden" name="chave" value="<%= chave %>"><button type="submit" class="btn btn-outline-primary secundario">Sair sem alterar</button></form>
+</main></body></html>

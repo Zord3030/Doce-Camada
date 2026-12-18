@@ -1,0 +1,39 @@
+<% const titulo=admin?'Gerir pré-reservas':'As minhas pré-reservas'; %>
+<%- include('../partials/cabecalho',{titulo}) %>
+<link rel="stylesheet" href="/static/css/pedidos.css">
+<a href="<%= admin?'/admin':'/bolos' %>">← <%= admin?'Administração':'Os meus bolos' %></a>
+<h1><%= titulo %></h1>
+<a class="btn btn-outline-primary botao" href="<%= base %>/calendario">Calendário de levantamentos →</a>
+<% if(aviso){ %><p class="alert alert-success aviso" role="status"><%= aviso %></p><% } %>
+<label>Filtrar por estado
+<select class="form-select" id="filtroEstado">
+<option value="">Todos os pedidos</option>
+<% for(const [valor,nome] of Object.entries(fluxo.estados)){ %>
+<option value="<%= valor %>"><%= nome %></option>
+<% } %>
+</select></label>
+<label>Ordenar por
+<select class="form-select" id="ordem">
+<option value="estado">Estado · do pedido à entrega</option>
+<option value="-estado">Estado · ordem inversa</option>
+<option value="data">Data · mais próxima primeiro</option>
+<option value="-data">Data · mais distante primeiro</option>
+<option value="preco">Preço · menor primeiro</option>
+<option value="-preco">Preço · maior primeiro</option>
+</select></label>
+<p id="vazio" <%= reservas.length?'hidden':'' %>>Não há pedidos para mostrar.</p>
+<% for(const r of reservas){ %>
+<article class="card shadow-sm" data-data="<%= r.entrega.split('/').reverse().join('') %>" data-preco="<%= r.preco_final %>"
+data-etapa="<%= Object.keys(fluxo.estados).indexOf(r.estado) %>" data-estado="<%= r.estado %>">
+<%- include('../partials/estado',{r}) %>
+<h2><%= r.nome_bolo %> · <%= r.entrega %></h2>
+<% if(admin){ %><p>Cliente · <strong><%= r.cliente %></strong> · <%= r.email %></p>
+<% if(r.oculta){ %><p>Oculta no histórico do cliente</p><% } %><% } %>
+<p>Referência · <%= r.codigo_reserva %></p>
+<p>Preço · <%= Number(r.preco_final).toLocaleString('pt-PT',{style:'currency',currency:'EUR'}) %></p>
+<% if(r.observacoes){ %><p>Observações · <%= r.observacoes %></p><% } %>
+<%- include('../partials/acoes',{r,naFicha:false}) %>
+</article>
+<% } %>
+<script src="/static/js/reservas.js"></script>
+</main></body></html>

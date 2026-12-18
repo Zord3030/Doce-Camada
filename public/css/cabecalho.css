@@ -1,0 +1,6 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #faf7f4; color: #382d29; font: 1rem/1.5 Arial,sans-serif; }
+main { max-width: 860px; margin: auto; padding: 28px 16px; }
+article { margin: 16px 0; padding: 18px; border: 1px solid #e4d7cf; border-radius: 12px; background: white; }
+a { color: #71413c; } label { display: grid; margin: 12px 0; }
+h2 { font-size: 1.18rem; } h1, h2 { overflow-wrap: anywhere; }

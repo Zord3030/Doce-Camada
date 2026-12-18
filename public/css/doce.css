@@ -1,0 +1,192 @@
+*{box-sizing:border-box}
+:root{--vinho:#872841;--tinta:#40242a;--linha:#eaded7;--fundo:#fffaf4;accent-color:var(--vinho)}
+body[class]{margin:0;padding:0;display:block;background:var(--fundo);color:var(--tinta);font:16px/1.5 "Segoe UI",sans-serif}
+a{color:var(--vinho);text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+.topo,footer,.topo nav{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.topo,.inicio main{width:min(90%,1170px);margin:auto}
+.topo{padding:26px 0;border-bottom:1px solid var(--linha)}
+.topo a,.cta{color:var(--tinta);font-weight:600;text-decoration:none}
+.topo .marca{font:bold 30px Georgia;letter-spacing:-1.6px}
+.topo a:hover,i,.topo .perfil{color:var(--vinho)}
+.topo .perfil{border:1px solid;border-radius:32px;padding:10px 20px}
+.vitrine{margin:42px 0}
+.convite{padding:4% 8% 4% 2%}
+small{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--vinho)}
+body h1,.slide h2,body.novo h2{font:normal clamp(34px,4vw,55px)/1.07 Georgia;letter-spacing:-.04em}
+.inicio h1{font-size:clamp(54px,7vw,98px);margin:24px 0;line-height:.96;letter-spacing:-.06em}
+.convite p{max-width:350px;color:#735858;font-size:18px;margin:0 0 32px}
+body .cta,body .criar-bolo{padding:14px 26px;font-weight:600}
+button:hover,.cta:hover{filter:brightness(.91)}
+.galeria{position:relative;text-align:center}
+.slide{border-radius:34px;padding:35px 12px 40px;background:#f7dcd9}
+.cor1{background:#edd7c9}.cor2{background:#f9e6bd}
+.slide svg{display:block;width:83%;max-width:480px;margin:12px auto}
+.slide h2{font-size:clamp(32px,3.3vw,48px);margin:0}
+.slide p{margin:8px 0 20px}
+.slide a{font-weight:600}
+.galeria button{position:absolute;top:39%;background:#fffcf4;color:var(--tinta);width:44px;height:44px;border:0;border-radius:50%;font-size:22px;cursor:pointer}
+#antes{left:3%}#depois{right:3%}
+footer{padding:22px 0;border-top:1px solid var(--linha);font-size:14px}
+.login main,.registo main,.conta main{width:92%;margin:5vh auto;border-radius:24px;padding:clamp(20px,4vw,40px);max-width:480px}
+.conta main{max-width:680px}
+.login h1,.registo h1{font-size:40px}
+.novo main{max-width:1180px;padding-top:36px}
+.novo section,.novo aside,.cabecalho article{border:1px solid var(--linha);border-radius:22px;padding:clamp(16px,2vw,30px)}
+.novo aside{background:#faeae6}
+body.novo h2{font-size:30px}
+.novo #escolhas{counter-reset:passo}
+.novo section h2:before{counter-increment:passo;content:'0' counter(passo);font:600 14px "Segoe UI";color:var(--vinho);margin-right:12px;vertical-align:middle}
+body[class] input:not([type=checkbox],[type=radio],[type=hidden]),body[class] select,body[class] textarea{border:1px solid #d9c9c4;border-radius:12px;padding:12px;min-width:0;width:100%;background:white;color:var(--tinta);font:inherit}
+body[class] .secundario,body[class] .remover{border:1px solid var(--vinho);border-radius:28px;color:var(--vinho);background:transparent}
+.aviso{color:#733245;background:#f9e9e4;padding:14px 18px;border-radius:14px}
+.novo .opcao{display:inline-flex;gap:7px;border-radius:24px;padding:8px 14px;background:#faf3ef;cursor:pointer}
+.novo .opcao:has(:checked){background:#f7dcd9}
+.novo fieldset{border-radius:14px;border-color:var(--linha)}
+.novo #total{color:var(--vinho)}
+.novo aside h3{margin-top:10px;font-size:15px}
+.novo aside p,.novo aside ol{margin-bottom:6px}
+.novo .campos>*{min-width:0}
+@media(max-width:760px){
+.vitrine{gap:26px;margin:20px auto}
+.convite{padding:12px 0}.inicio h1{margin:16px 0}.inicio h1 i br{display:none}.inicio h1 i br:after{content:" "}
+.convite p{font-size:16px;margin-bottom:18px}
+.topo{flex-wrap:wrap;gap:14px;padding:18px 0}.topo nav{gap:12px;font-size:14px;flex-wrap:wrap}
+.topo .perfil{padding:8px 12px}.topo .marca{font-size:25px}
+.slide{padding:24px 10px}.galeria button{top:32%;width:36px;height:36px}
+footer{flex-wrap:wrap}.novo .configurador,.novo .campos{grid-template-columns:minmax(0,1fr)}.novo aside{position:static;max-height:none}
+}
+
+:root {
+    --bs-primary-rgb: 135, 40, 65;
+    --bs-link-color-rgb: 135, 40, 65;
+    --bs-link-hover-color-rgb: 95, 25, 45;
+    --bs-border-color: var(--linha);
+}
+.btn {
+    border-radius: 2rem;
+    padding: .6rem 1.15rem;
+    font-weight: 600;
+}
+.btn-primary, .btn-outline-primary {
+    --bs-btn-hover-bg: #682039;
+    --bs-btn-hover-border-color: #682039;
+    --bs-btn-active-bg: #56142b;
+    --bs-btn-active-border-color: #56142b;
+    --bs-btn-border-color: var(--vinho);
+    --bs-btn-disabled-bg: var(--vinho);
+    --bs-btn-disabled-border-color: var(--vinho);
+}
+.btn-primary {
+    background: var(--vinho);
+    color: white;
+}
+.btn-outline-primary { color: var(--vinho); background: transparent; }
+.topo .perfil:hover, .btn-outline-primary:hover { color: white; background: #682039; }
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+    border-color: var(--vinho);
+    box-shadow: 0 0 0 .2rem #87284122;
+}
+.form-check-input:checked { background-color: var(--vinho); border-color: var(--vinho); }
+.form-check-input { padding: 0; }
+.novo legend { float: none; width: auto; font-size: 1rem; }
+.novo .opcao { cursor: pointer; }
+.cabecalho main.container { max-width: 860px; }
+.cabecalho article.card > .btn { align-self: flex-start; }
+.cabecalho article.card > .estado { align-self: start; }
+.btn-outline-danger { background: transparent; color: #99293b; }
+.btn-outline-danger:hover { background:#99293b; color:white; }
+.novo .card[hidden] {display:none!important;}
+.novo .btn:disabled {opacity:.55;}
+body .btn:focus-visible {outline:3px solid #af5a71;outline-offset:3px;}
+.inicio .ficha[hidden] {display:none!important;}
+.card { --bs-card-border-color: var(--linha); --bs-card-border-radius: 1.25rem; }
+.galeria .carousel-item:not(.active) { display:none; }
+.galeria .carousel-item.active { display:block; }
+.galeria .carousel-inner { display:flow-root; }
+.galeria .slide { float:none; margin-right:0; }
+.galeria button { z-index:2; }
+[hidden],.modal:not(.show){display:none!important}
+@media print { .topo {display:none!important} }
+
+main, article, form, fieldset, label, .card, .col, .operacoes, .historico {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.topo, .topo nav { flex-wrap: wrap; }
+.topo nav { display:flex; align-items:center; }
+.btn, .operacoes > *, .acoes > * { max-width:100%; white-space: normal; }
+canvas { max-width:100%; }
+@media (max-width: 850px) {
+    .topo { gap: 12px; }
+    .topo nav { gap: 10px 16px; }
+    .topo a { font-size: .94rem; }
+    .topo .perfil { padding: .5rem .85rem; }
+    .cabecalho .filtros > label, .cabecalho .identidade { min-width:0; max-width:100%; }
+    .cabecalho .linha { align-items:stretch; }
+}
+@media (max-width: 575px) {
+    .topo nav { width:100%; justify-content:flex-start; }
+    .topo .marca { margin-right: auto; }
+    .cabecalho main.container, .administracao main.container { padding: 1.25rem .8rem; }
+    .cabecalho article.card { padding: .95rem; }
+    .cabecalho .operacoes { align-items: stretch; }
+    .cabecalho .operacoes > form, .cabecalho .operacoes .btn { width:100%; }
+    .inicio h1 { font-size:clamp(2.6rem,12vw,3.8rem); }
+    .inicio .convite { margin-bottom: 1.5rem; }
+    .inicio .slide { padding-inline: .5rem; }
+    .inicio .slide h2 { font-size: 1.8rem; }
+    .inicio .slide canvas { width: 78%; }
+    .conta .acoes, .administracao .adicionar { flex-direction:column; }
+    .administracao .adicionar > * { width:100%; }
+    .cabecalho .receita { grid-template-columns: 1fr; }
+    .cabecalho .receita canvas { max-width: 310px; margin:auto; }
+    .cabecalho .filtros:not([role="radiogroup"]) { display:grid; grid-template-columns:1fr; }
+    .perfil-form .row > label { display:grid; }
+}
+
+/* Campo e botão da palavra-passe na mesma linha */
+.login form .input-group {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+}
+
+body.login form .input-group > input.form-control {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    border-radius: 12px 0 0 12px;
+}
+
+.login form .input-group > button.btn {
+    display: grid;
+    place-items: center;
+    flex: 0 0 3rem;
+    margin: 0 0 0 -1px;
+    padding: 0;
+    border: 1px solid #d9c9c4;
+    border-radius: 0 12px 12px 0;
+    background: white;
+    color: var(--vinho);
+}
+
+.login form .input-group > button.btn:hover {
+    background: #faeae6;
+}
+
+/* O resumo acompanha a montagem até ao fim do formulário. */
+@media (min-width: 761px) {
+    .novo .configurador > aside.card {
+        position: sticky;
+        top: 16px;
+        align-self: start;
+        max-height: calc(100vh - 32px);
+        max-height: calc(100dvh - 32px);
+        overflow-y: auto;
+    }
+
+    .novo .configurador > aside.card > * {
+        flex-shrink: 0;
+    }
+}

@@ -1,0 +1,19 @@
+<%- include('../partials/cabecalho',{titulo:r.nome_bolo}) %>
+<link rel="stylesheet" href="/static/css/pedidos.css">
+<div class="operacoes">
+<a href="<%= base %>">← Pré-reservas</a>
+<% if(admin){ %><button class="btn btn-primary" type="button" onclick="window.print()">Imprimir ficha de confeção</button><% } %>
+</div>
+<p class="tipo"><%= admin?'Doce Camada · Ficha de confeção':'Detalhes da pré-reserva' %></p>
+<h1><%= r.nome_bolo %></h1>
+<article class="card shadow-sm">
+<%- include('../partials/estado',{r}) %>
+<p>Referência · <%= r.codigo_reserva %></p>
+<p>Levantamento · <strong><%= r.entrega %></strong></p>
+<% if(admin){ %><p>Cliente · <%= r.cliente %> · <%= r.email %></p><% } %>
+<%- include('../partials/composicao') %>
+<h2>Observações</h2>
+<p style="white-space:pre-wrap"><%= r.observacoes || 'Sem observações' %></p>
+<strong>Total · <%= Number(r.preco_final).toLocaleString('pt-PT',{style:'currency',currency:'EUR'}) %></strong>
+<%- include('../partials/acoes',{naFicha:true}) %>
+</article></main></body></html>

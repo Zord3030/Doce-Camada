@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+<%- include('../partials/bootstrap') %>
+    <title>Criar conta | Doce Camada</title>
+    <link rel="stylesheet" href="/static/css/registo.css">
+<link rel="stylesheet" href="/static/css/doce.css">
+</head>
+<body class="registo">
+<%- include('../partials/menu') %>
+    <main class="container card shadow-sm">
+        <h1>Criar conta</h1>
+<% if (pendente) { %><p class="aviso">O teu bolo fica à espera. Depois de entrares, revê as escolhas e confirma.</p><% } %>
+
+        <% if (erro) { %>
+            <p class="alert alert-danger" role="alert"><%= erro %></p>
+        <% } %>
+
+        <form action="/registo" method="post">
+    <input type="hidden" name="chave" value="<%= chave %>">
+            <label>
+                Nome
+                <input class="form-control" type="text" name="nome" maxlength="100" value="<%= nome %>"
+                       autocomplete="name" required>
+            </label>
+
+            <label>
+                Email
+                <input class="form-control" type="email" name="email" maxlength="100" value="<%= email %>"
+                       autocomplete="username" required>
+            </label>
+
+            <label>
+                Palavra-passe (mínimo de 8 caracteres)
+                <input class="form-control" type="password" name="palavraPasse" minlength="8" maxlength="256"
+                       autocomplete="new-password" required>
+            </label>
+
+            <label>
+                Confirmar palavra-passe
+                <input class="form-control" type="password" name="confirmacao" minlength="8" maxlength="256"
+                       autocomplete="new-password" required>
+            </label>
+
+            <button class="btn btn-primary" type="submit">Criar conta</button>
+        </form>
+
+        <p>Já tens conta? <a href="/login">Iniciar sessão</a></p>
+    </main>
+</body>
+</html>

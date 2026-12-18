@@ -1,0 +1,64 @@
+article{overflow-wrap:anywhere}
+.operacoes{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:18px}
+.operacoes:empty{display:none}
+.perigo summary{color:#912938;cursor:pointer;font-weight:600}
+.perigo[open]{width:100%;padding:16px;border-radius:16px;background:#fff0eb}
+.etiqueta{color:#71450d;align-self:flex-start;background:#ffedc5;padding:6px 12px;border-radius:22px;display:inline-block;text-transform:capitalize}
+.confirmada{background:#dff0e4;color:#235339}
+.cancelada{background:#f9dddc;color:#842336}
+.receita{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px}
+#vistaBolo{width:100%}
+.tipo{letter-spacing:.1em;text-transform:uppercase;font-size:13px;font-weight:bold;color:#872841}
+@media(max-width:620px){.receita{grid-template-columns:1fr}#vistaBolo{max-width:330px;margin:auto}}
+@media print{
+@page{size:A4;margin:14mm}
+.topo,.operacoes,button{display:none!important}
+body[class]{background:white;color:black;font-size:11pt}
+body.cabecalho main,body.cabecalho article{margin:0;padding:0;border:0;max-width:none}
+body.cabecalho h1{font-size:26pt}
+.receita{grid-template-columns:1fr 1fr;break-inside:avoid}
+p{margin:6pt 0}
+}
+.estado-pedido { margin: .6rem 0; max-width: 24rem; }
+.estado-pedido .progress { height: .45rem; }
+.estado-pedido small { font-size: .82rem; }
+.estado-pedido .pendente, .agenda .contagens span.pendente, .agenda .marcaDia.pendente {
+    background: #ffdc72 !important;
+    color: #442c00 !important;
+}
+.estado-pedido .confirmada, .agenda .contagens span.confirmada, .agenda .marcaDia.confirmada {
+    background: #195fa2 !important;
+    color: white !important;
+}
+.estado-pedido .preparacao, .agenda .contagens span.preparacao, .agenda .marcaDia.preparacao {
+    background: #b44108 !important;
+    color: white !important;
+}
+.estado-pedido .pronta, .agenda .contagens span.pronta, .agenda .marcaDia.pronta {
+    background: #74469a !important;
+    color: white !important;
+}
+.estado-pedido .entregue, .agenda .contagens span.entregue, .agenda .marcaDia.entregue {
+    background: #146849 !important;
+    color: white !important;
+}
+.estado-pedido .cancelada, .agenda .contagens span.cancelada, .agenda .marcaDia.cancelada {
+    background: #ac233b !important;
+    color: white !important;
+}
+/* Progresso da encomenda */
+.etapa-1 {
+    width: 20%;
+}
+.etapa-2 {
+    width: 40%;
+}
+.etapa-3 {
+    width: 60%;
+}
+.etapa-4 {
+    width: 80%;
+}
+.etapa-5 {
+    width: 100%;
+}

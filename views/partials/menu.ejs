@@ -1,0 +1,17 @@
+<header class="topo navbar d-flex flex-wrap">
+    <a class="marca navbar-brand m-0" href="/">Doce <i>Camada</i></a>
+    <nav class="nav align-items-center" aria-label="Navegação principal">
+        <% if (typeof paginaInicial === 'undefined' || !paginaInicial) { %>
+            <a class="nav-link p-0" href="/">Início</a>
+        <% } %>
+        <% if (pessoa) { %>
+            <a class="nav-link p-0" href="/bolos">Os meus bolos</a>
+            <% if (pessoa.perfil === 'admin') { %>
+                <a class="nav-link p-0" href="/admin">Administração</a>
+            <% } %>
+            <a class="perfil btn btn-outline-primary" href="/conta">A minha conta</a>
+        <% } else { %>
+            <a class="perfil btn btn-outline-primary" href="/login">Iniciar sessão</a>
+        <% } %>
+    </nav>
+</header>

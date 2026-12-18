@@ -1,0 +1,18 @@
+# Dependências
+node_modules/
+
+# Variáveis de ambiente
+.env
+
+# Dados locais
+dados/
+
+# Ficheiros temporários
+*.log
+
+# Configurações do editor
+.vscode/
+
+# Ficheiros do sistema
+.DS_Store
+Thumbs.db

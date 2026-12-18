@@ -1,0 +1,31 @@
+<%- include('../partials/cabecalho',{titulo:'Gerir utilizadores'}) %>
+<link rel="stylesheet" href="/static/css/utilizadores.css">
+<a href="/admin">← Administração</a>
+<h1>Utilizadores</h1>
+<% const ativos=todos.filter(u=>u.ativo).length; %>
+<div class="resumo"><span><%= todos.length %> contas</span><span><%= ativos %> ativas</span><span><%= todos.length-ativos %> desativadas</span></div>
+<% if(aviso){ %><p role="status" class="alert alert-success aviso"><%= aviso %></p><% } %>
+<div class="filtros">
+<label>Pesquisar<input class="form-control" type="search" id="pesquisa" placeholder="Nome ou email"></label>
+<label>Estado<select class="form-select" id="estado"><option value="">Todos</option><option value="ativa">Ativa</option><option value="inativa">Desativada</option></select></label>
+<label>Perfil<select class="form-select" id="perfil"><option value="">Todos</option><option value="cliente">Cliente</option><option value="admin">Administrador</option></select></label>
+</div>
+<p class="alert alert-success" id="quantos" role="status"></p>
+<% for(const u of todos){ %>
+<article class="card shadow-sm linha" data-estado="<%= u.ativo?'ativa':'inativa' %>" data-perfil="<%= u.tipo_perfil %>">
+<div class="identidade"><h2><%= u.nome %></h2><p><%= u.email %></p></div>
+<div class="historico"><%= u.tipo_perfil==='admin'?'Administrador':'Cliente' %> · Registo <%= u.registo || 'sem data' %><br>Bolos guardados · <%= u.bolos %> &nbsp; Pré-reservas · <%= u.pedidos %></div>
+<span class="estado <%= u.ativo?'ativa':'' %>"><%= u.ativo?'Ativa':'Desativada' %></span>
+<% if(u.tipo_perfil==='cliente'){ %>
+<form class="operacoes" style="width:100%" method="post" action="/admin/utilizadores/<%= u.id_utilizador %>">
+    <input type="hidden" name="chave" value="<%= chave %>">
+<input type="hidden" name="token" value="<%= token %>">
+<% if(u.ativo){ %>
+<button class="btn btn-primary" name="acao" value="repor">Repor palavra-passe</button>
+<button class="btn btn-outline-danger secundario" name="acao" value="desativar">Desativar conta</button>
+<% }else{ %><button class="btn btn-primary" name="acao" value="reativar">Reativar conta</button><% } %>
+</form>
+<% } %></article>
+<% } %>
+<script src="/static/js/utilizadores.js"></script>
+</main></body></html>

@@ -1,0 +1,28 @@
+{
+  "name": "docecamada",
+  "version": "1.0.0",
+  "description": "Site de vendas de bolos",
+  "keywords": [
+    "bolo",
+    "camadas",
+    "doce",
+    "docecamada",
+    "p2",
+    "projeto"
+  ],
+  "license": "ISC",
+  "author": "D.R./A.M.",
+  "type": "commonjs",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "pg": "^8.23.1"
+  }
+}

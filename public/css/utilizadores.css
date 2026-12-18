@@ -1,0 +1,12 @@
+.cabecalho main{max-width:1080px}
+.filtros,.linha,.operacoes,.resumo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.filtros label:first-child,.identidade{flex:1;min-width:190px}
+.linha{justify-content:space-between;overflow-wrap:anywhere}
+.linha[hidden]{display:none}
+.linha h2,.linha p{margin:0 0 5px}
+.linha p,.historico{font-size:14px;color:#70585a}
+.resumo span,.estado{background:#f6e5df;padding:7px 13px;border-radius:20px;font-size:14px}
+.ativa{background:#e2f1e7;color:#23553b}
+body.cabecalho .operacoes button{padding:10px 15px;font-size:14px}
+body.cabecalho .operacoes .secundario{cursor:pointer;background:white}
+.operacoes{margin-top:16px;border-top:1px solid #eee0dc;padding-top:16px}

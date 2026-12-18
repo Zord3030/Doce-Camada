@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+<%- include('../partials/bootstrap') %>
+    <title>Administração | Doce Camada</title>
+    <link rel="stylesheet" href="/static/css/componentes.css">
+<link rel="stylesheet" href="/static/css/doce.css">
+</head>
+<body class="administracao">
+    <%- include("../partials/menu") %>
+    <main class="container">
+        <h1>Administração do Doce Camada</h1>
+        <div class="d-flex flex-wrap gap-2 my-4">
+            <a class="btn btn-primary" href="/admin/utilizadores">Utilizadores</a>
+            <a class="btn btn-outline-primary" href="/admin/reservas">Pré-reservas</a>
+            <a class="btn btn-outline-primary" href="/admin/reservas/calendario">Calendário de levantamentos</a>
+        </div>
+        <nav class="nav nav-underline gap-3 mb-4" aria-label="Categorias de componentes">
+            <% categorias.forEach(function (categoria) { %>
+                <a class="nav-link" href="#<%= categoria.valor %>"><%= categoria.titulo %></a>
+            <% }); %>
+        </nav>
+
+        <% if (mensagem) { %>
+            <p data-temporario class="alert <%= erro ? 'alert-danger' : 'alert-success' %>" role="<%= erro ? 'alert' : 'status' %>"><%= mensagem %></p>
+        <% } %>
+
+        <% categorias.forEach(function (categoria) { %>
+            <% const itens = componentes.filter(item => item.categoria === categoria.valor); %>
+
+            <section class="card card-body mb-4" id="<%= categoria.valor %>">
+                <h2><%= categoria.titulo %></h2>
+
+                <form class="adicionar d-flex flex-wrap align-items-end gap-3" method="post" action="/admin/componentes">
+    <input type="hidden" name="chave" value="<%= chave %>">
+                    <input type="hidden" name="categoria" value="<%= categoria.valor %>">
+
+                    <label>
+                        Nome do novo componente
+                        <input class="form-control" type="text" name="nome" required>
+                    </label>
+
+                    <label>
+                        Preço (€)
+                        <input class="form-control" type="number" name="preco" min="0" step="0.01" required>
+                    </label>
+
+                    <button class="btn btn-primary" type="submit">Adicionar</button>
+                </form>
+
+                <% if (itens.length === 0) { %>
+                    <p>Ainda não existem componentes nesta categoria.</p>
+                <% } else { %>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle my-3">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col">Nome</th>
+                                    <th scope="col">Preço (€)</th>
+                                    <th scope="col">Disponível</th>
+                                    <th scope="col">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% itens.forEach(function (item) { %>
+                                    <% const formId = 'editar-' + item.id_componente; %>
+
+                                    <tr>
+                                        <td>
+                                            <input class="form-control" form="<%= formId %>" type="text"
+                                                   name="nome" value="<%= item.nome %>"
+                                                   aria-label="Nome do componente" required>
+                                        </td>
+                                        <td>
+                                            <input class="form-control" form="<%= formId %>" type="number"
+                                                   name="preco" value="<%= item.preco %>"
+                                                   min="0" step="0.01"
+                                                   aria-label="Preço em euros" required>
+                                        </td>
+                                        <td>
+                                            <input class="form-check-input" form="<%= formId %>" type="checkbox"
+                                                   name="ativo" aria-label="Disponível"
+                                                   <%= item.ativo ? 'checked' : '' %>>
+                                        </td>
+                                        <td>
+                                            <div class="acoes d-flex flex-wrap gap-2">
+                                                <form id="<%= formId %>" method="post"
+                                                      action="/admin/componentes/<%= item.id_componente %>">
+    <input type="hidden" name="chave" value="<%= chave %>">
+                                                    <button class="btn btn-primary" type="submit">Guardar</button>
+                                                </form>
+
+                                                <form method="post" class="form-apagar"
+                                                      data-nome="<%= item.nome %>"
+                                                      action="/admin/componentes/<%= item.id_componente %>/apagar">
+    <input type="hidden" name="chave" value="<%= chave %>">
+                                                    <button type="submit" class="btn btn-outline-danger apagar">Apagar</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } %>
+            </section>
+        <% }); %>
+    </main>
+
+    <script src="/static/js/componentes.js"></script>
+<div class="modal fade" id="confirmarRemocao" tabindex="-1" aria-labelledby="tituloRemocao" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="tituloRemocao">Apagar componente?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">Vais apagar <strong id="nomeRemocao"></strong>. Esta ação é definitiva.</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" id="apagarAgora">Apagar</button>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

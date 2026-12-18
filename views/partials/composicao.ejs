@@ -1,0 +1,21 @@
+<% const desenho={camadas:camadas.map(c=>[c.massa,c.recheio]),cobertura:bolo.cobertura,
+    extras:decoracoes.map(d=>d.nome),velas:bolo.numero_velas||'',tamanho:bolo.tamanho}; %>
+<section class="receita">
+<div>
+<h2>Da base para o topo</h2>
+<p>Tamanho · <%= ({pequeno:'Pequeno',medio:'Médio',grande:'Grande'})[bolo.tamanho] || bolo.tamanho %></p>
+<ol>
+<% for(const c of camadas){ %>
+<li>Massa · <strong><%= c.massa %></strong></li>
+<% if(c.recheio){ %><li>Recheio · <strong><%= c.recheio %></strong></li><% } %>
+<% } %>
+<li>Cobertura · <strong><%= bolo.cobertura %></strong></li>
+</ol>
+</div>
+<canvas id="vistaBolo" width="960" height="692" role="img" aria-label="Vista em corte do bolo" data-bolo="<%= JSON.stringify(desenho) %>"></canvas>
+</section>
+<h2>Decorações</h2>
+<p><%= decoracoes.map(d=>d.quantidade+' × '+d.nome).join(' · ') || 'Sem decorações' %></p>
+<% if(bolo.numero_velas){ %><p>Velas para o número <strong><%= bolo.numero_velas %></strong> (<%= bolo.numero_velas.split('').join(' + ') %>)</p><% } %>
+<script src="/static/js/bolo.js"></script>
+<script src="/static/js/composicao.js"></script>

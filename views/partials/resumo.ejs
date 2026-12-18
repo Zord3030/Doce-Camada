@@ -1,0 +1,44 @@
+<aside class="card shadow-sm" aria-labelledby="titulo-resumo">
+                <h2 id="titulo-resumo">Resumo do bolo</h2>
+                <h3 id="resumo-nome">O meu bolo</h3>
+
+                <h3>Tamanho e preço base</h3>
+                <p id="resumo-tamanho">Por escolher</p>
+
+                <h3>Camadas</h3>
+                <ol id="resumo-camadas"></ol>
+
+                <h3>Cobertura</h3>
+                <p id="resumo-cobertura"></p>
+
+                <h3>Decorações</h3>
+                <p id="sem-decoracoes">Sem decorações</p>
+                <ul id="resumo-decoracoes"></ul>
+
+                <div class="total">
+                    <span>Total estimado</span>
+                    <output id="total" aria-live="polite">0,00 €</output>
+                </div>
+
+                <% const indisponivel = !massas.length || !coberturas.length; %>
+                <div class="acoes">
+                    <button class="btn btn-primary" type="submit" name="acao" value="guardar"
+                            <%= indisponivel ? 'disabled' : '' %>><%= copia ? 'Guardar cópia' : edicao ? 'Guardar alterações' : 'Guardar bolo' %></button>
+                    <button type="button" class="btn btn-outline-primary secundario" id="abrir-pedido" <%= edicao ? "hidden" : "" %>
+                            aria-expanded="false" aria-controls="pedido"
+                            <%= indisponivel ? 'disabled' : '' %>>Pedir pré-reserva</button>
+                    <% if (indisponivel) { %>
+                        <p>É preciso haver massa e cobertura disponíveis.</p>
+                    <% } %>
+                    <div id="pedido" hidden>
+                        <p>O dia escolhido deve começar daqui a pelo menos 48 horas.</p>
+                        <label>Data pretendida
+                            <input class="form-control" type="date" name="data" id="data-pedido" disabled>
+                        </label>
+                        <label>Observações (opcional)
+                            <textarea class="form-control" name="observacoes" rows="2" disabled></textarea>
+                        </label>
+                        <button class="btn btn-primary" type="submit" name="acao" value="reservar"><%= pessoa ? 'Rever pedido' : 'Entrar para continuar' %></button>
+                    </div>
+                </div>
+            </aside>
