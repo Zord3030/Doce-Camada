@@ -287,7 +287,9 @@ document.addEventListener('DOMContentLoaded', function () {
         avisar('O navegador não conseguiu ler o rascunho.', 'warning');
     }
 
+    let aRecuperar = false;
     function guardarLocal() {
+        if (aRecuperar) return;
         const bolo = {
             rascunhoId: campos.rascunhoId.value,
             nome: campos.nome.value, tamanho: campos.tamanho.value,
@@ -305,6 +307,7 @@ document.addEventListener('DOMContentLoaded', function () {
             bolo.decoracao.push(item.value);
         try {
             localStorage.setItem(chaveLocal, JSON.stringify(bolo));
+            return true;
         } catch {
             if (!formulario.dataset.avisei) avisar('Não foi possível guardar neste navegador.', 'warning');
             formulario.dataset.avisei = 'sim';
@@ -313,7 +316,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function recuperar(bolo) {
         campos.rascunhoId.value = bolo.rascunhoId;
+        aRecuperar = true;
         preencherBolo(bolo);
+        aRecuperar = false;
         let falta = false;
         for (const nome of ['massa','recheio','cobertura','decoracao','tamanho']) {
             const valores = Array.isArray(bolo[nome]) ? bolo[nome] : [bolo[nome]];
@@ -327,20 +332,36 @@ document.addEventListener('DOMContentLoaded', function () {
             aviso.textContent = 'Há opções indisponíveis. Revê as camadas, a cobertura e as decorações.';
             formulario.before(aviso);
         } else avisar('Bolo recuperado com os preços atuais.', 'info');
-        guardarLocal();
+        return guardarLocal();
     }
 
     campos.rascunhoId.value = crypto.randomUUID ? crypto.randomUUID() :
         Date.now() + '-' + Math.random().toString(36).slice(2);
-    if (inicio && inicio.rascunhoId) {
-        // O rascunho de visitante passa a pertencer à conta que iniciou sessão.
+    const temAnterior = anterior && Array.isArray(anterior.massa) &&
+        anterior.massa.length >= 1 && anterior.massa.length <= 4;
+
+    function usarVisitante() {
+        if (!recuperar(inicio)) return;
         const visitante = 'doce.v4.visitante.novo';
         try {
             const origem = JSON.parse(localStorage.getItem(visitante));
-            if (origem && origem.rascunhoId === inicio.rascunhoId) localStorage.removeItem(visitante);
-        } catch {}
-        recuperar(inicio);
-    } else if (anterior && Array.isArray(anterior.massa) && anterior.massa.length && anterior.massa.length <= 4) {
+            if (origem && origem.rascunhoId === inicio.rascunhoId)
+                localStorage.removeItem(visitante);
+        } catch {
+            avisar('Não foi possível limpar o rascunho de visitante.', 'warning');
+        }
+    }
+
+    if (inicio && inicio.rascunhoId) {
+        if (temAnterior && anterior.rascunhoId !== inicio.rascunhoId) {
+            perguntar('Tens dois bolos por terminar',
+                'O bolo de visitante vai substituir o rascunho da conta se o escolheres. Qual queres continuar?',
+                'Usar bolo de visitante', usarVisitante,
+                'Manter bolo da conta', () => recuperar(anterior));
+        } else {
+            usarVisitante();
+        }
+    } else if (temAnterior) {
         perguntar('Bolo por terminar', 'Queres continuar o bolo que deixaste por terminar?',
             'Continuar bolo', () => recuperar(anterior), 'Começar de novo', function () {
                 try { localStorage.removeItem(chaveLocal); } catch {}

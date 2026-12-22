@@ -6,17 +6,24 @@
 <article class="card shadow-sm">
 <div id="receita-guardada">
 <%- include('../partials/composicao') %>
-<strong>Total guardado · <%= Number(bolo.preco_total_estimado).toLocaleString('pt-PT',{style:'currency',currency:'EUR'}) %></strong></div>
+<% if (!bloqueado && totalAtual !== null && totalAtual !== Math.round(Number(bolo.preco_total_estimado) * 100)) { %>
+<p class="alert alert-warning">O preço mudou. O total guardado era <%= Number(bolo.preco_total_estimado).toFixed(2).replace('.', ',') %> €.</p>
+<strong>Total atual · <%= (totalAtual / 100).toLocaleString('pt-PT',{style:'currency',currency:'EUR'}) %></strong>
+<% } else { %>
+<strong>Total guardado · <%= Number(bolo.preco_total_estimado).toLocaleString('pt-PT',{style:'currency',currency:'EUR'}) %></strong>
+<% } %></div>
 <%- include('../partials/acoesBolo') %>
 </article>
-<% if(!bloqueado){ %>
+<% if (!bloqueado && totalAtual === null) { %>
+<p class="alert alert-warning">Alguns componentes já não estão disponíveis ou mudaram. Edita o bolo antes de reservar.</p>
+<% } else if (!bloqueado) { %>
 <article class="card shadow-sm">
 <h2>Pedir pré-reserva</h2>
 <form method="post" action="/bolos/<%= bolo.id_bolo %>/reservas">
     <input type="hidden" name="chave" value="<%= chave %>">
 <input type="hidden" name="token" value="<%= token %>">
 <p>O dia escolhido deve começar daqui a pelo menos 48 horas.</p>
-<input type="hidden" name="totalVisto" value="<%= Math.round(Number(bolo.preco_total_estimado)*100) %>">
+<input type="hidden" name="totalVisto" value="<%= totalAtual %>">
 <label>Data pretendida<input class="form-control" type="date" name="data" required></label>
 <label>Observações (opcional)<textarea class="form-control" name="observacoes" rows="3"></textarea></label>
 <button class="btn btn-primary">Rever pedido</button>
@@ -32,4 +39,6 @@
 </article>
 <% } %>
 <div hidden id="limpar-rascunho" data-id="<%= limpar %>"></div>
-</main></body></html>
+</main>
+</body>
+</html>

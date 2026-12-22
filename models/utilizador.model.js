@@ -19,11 +19,6 @@ async function procurarPorId(id) {
     return resultado.rows[0];
 }
 
-async function procurarPerfilPorId(id) {
-    const conta = await procurarPorId(id);
-    if (conta) return conta.tipo_perfil;
-}
-
 async function criarCliente(nome, email, palavraPasse) {
     await pool.query(`
         INSERT INTO utilizadores (nome, email, password_hash, tipo_perfil, ativo)
@@ -57,7 +52,6 @@ module.exports = {
     alterarPerfil,
     procurarPorEmail,
     procurarPorId,
-    procurarPerfilPorId,
     criarCliente,
     desativarCliente
 };

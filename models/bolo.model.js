@@ -2,14 +2,8 @@ const pool = require('./db');
 const hist = require('./historico.model');
 const { id, falhar, transacao, composicao } = require('./operacoes.model');
 const { listarReservas, inserirPedido } = require('./reserva.model');
-const { algarismos } = require('../public/js/validacoes');
+const { tamanhos, procurarTamanho, calcular, precoGuardado } = require('./preco.model');
 const { passos } = require('./estados.model');
-
-const tamanhos = [
-    { codigo: 'pequeno', nome: 'Pequeno', preco: 10 },
-    { codigo: 'medio', nome: 'Médio', preco: 15 },
-    { codigo: 'grande', nome: 'Grande', preco: 20 }
-];
 
 function lista(valor) {
     if (valor === undefined)
@@ -19,10 +13,7 @@ function lista(valor) {
 
 async function guardar(utilizador, dados, editar = null) {
     const nome = typeof dados.nome === 'string' ? dados.nome.trim() : '';
-    let tamanho;
-    for (const item of tamanhos) {
-        if (item.codigo === dados.tamanho) tamanho = item;
-    }
+    const tamanho = procurarTamanho(dados.tamanho);
     const massas = [];
     for (const valor of lista(dados.massa)) massas.push(id(valor));
     const recheios = [];
@@ -36,8 +27,8 @@ async function guardar(utilizador, dados, editar = null) {
         if (!decoracoes.includes(numero))
             decoracoes.push(numero);
     }
-    if (!nome || nome.length > 120 || !tamanho) {
-        falhar('invalido', 'Indica o nome e um tamanho válido para o bolo.');
+    if (!nome || nome.length > 120) {
+        falhar('invalido', 'Indica um nome com até 120 caracteres.');
     }
     if (massas.length < 1 || massas.length > 4 || recheios.length > massas.length) {
         falhar('invalido', 'Escolhe entre uma e quatro massas.');
@@ -52,49 +43,10 @@ async function guardar(utilizador, dados, editar = null) {
             await bloquearLivre(cliente, editar, utilizador);
             await preservar(cliente, editar);
         }
-        // O catálogo é pequeno. Os preços ficam estáveis durante a gravação.
-        const resultado = await cliente.query(`
-            SELECT id_componente, nome, categoria, preco
-            FROM componentes WHERE ativo = true
-            ORDER BY id_componente FOR SHARE
-        `);
-        const catalogo = {};
-        for (const item of resultado.rows) {
-            catalogo[item.id_componente] = item;
-        }
-
-        function preco(numero, categoria) {
-            const item = catalogo[numero];
-            if (!item || item.categoria !== categoria) {
-                falhar('conflito', 'Uma opção já não está disponível. Volta a abrir o configurador.');
-            }
-            return Math.round(Number(item.preco) * 100);
-        }
-        let total = tamanho.preco * 100 + preco(cobertura, 'cobertura');
-        for (let i = 0; i < massas.length; i++) {
-            total += preco(massas[i], 'massa');
-            if (recheios[i]) total += preco(recheios[i], 'recheio');
-        }
         const digitos = dados.numeroVelas ?? '';
-        let vela = null;
-        let numeroDeVelas = 0;
-        for (const numero of decoracoes) {
-            const item = catalogo[numero];
-            if (item && item.nome.trim().toLowerCase() === 'vela') {
-                vela = numero;
-                numeroDeVelas++;
-            }
-        }
-        if (digitos !== '' && (!algarismos(digitos) || digitos.length > 3 || numeroDeVelas !== 1)) {
-            falhar('invalido', 'Seleciona a vela e indica no máximo três algarismos.');
-        }
-        function quantidade(numero) {
-            // Cada algarismo corresponde a uma vela.
-            if (numero === vela && digitos) return digitos.length;
-            return 1;
-        }
-        for (const numero of decoracoes)
-            total += preco(numero, 'decoracao') * quantidade(numero);
+        const { total, quantidades } = await calcular(cliente, {
+            tamanho, cobertura, massas, recheios, decoracoes, digitos
+        }, true);
         if (dados.acao === 'reservar' && Number(dados.totalVisto) !== total)
             falhar('conflito', 'O preço mudou. Reabre o configurador e confirma o novo total.');
         const valores = [utilizador, nome, tamanho.codigo, cobertura, tamanho.preco,
@@ -123,7 +75,7 @@ async function guardar(utilizador, dados, editar = null) {
             await cliente.query(`
                 INSERT INTO bolo_decoracoes (id_bolo, id_componente, quantidade)
                 VALUES ($1, $2, $3)
-            `, [novoId, numero, quantidade(numero)]);
+            `, [novoId, numero, quantidades[numero]]);
         }
         if (editar === null && dados.acao === 'reservar') {
             await inserirPedido(cliente, novoId, utilizador, dados.data, dados.observacoes, (total / 100).toFixed(2));
@@ -198,6 +150,14 @@ async function detalhe(n, dono) {
     dados.bloqueado = false;
     for (const pedido of reservas) {
         if (passos[pedido.estado]) dados.bloqueado = true;
+    }
+    if (!dados.bloqueado) {
+        try {
+            dados.totalAtual = await precoGuardado(pool, dados, false);
+        } catch (erro) {
+            if (erro.motivo !== 'conflito' && erro.motivo !== 'invalido') throw erro;
+            dados.totalAtual = null;
+        }
     }
     return dados;
 }
