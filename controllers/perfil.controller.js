@@ -5,7 +5,7 @@ const contas = require('../models/utilizador.model');
 const gestao = require('../models/gestao.model');
 
 async function mostrar(req, res) {
-    req.session.tokenPerfil = tokenFormulario(req, 'tokenPerfil');
+    tokenFormulario(req, 'tokenPerfil');
     const sucesso = req.session.perfilGuardado === true;
     delete req.session.perfilGuardado;
     res.render('utilizadores/perfil', { dados: req.conta, token: req.session.tokenPerfil, erro: '', sucesso });

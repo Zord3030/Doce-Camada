@@ -1,7 +1,7 @@
 const validacao = require('./validacao');
 const gestao = require('../models/gestao.model');
 const utilizadoresModel = require('../models/utilizador.model');
-const { terminarSessao, nomeCookie } = require('../middleware/sessao');
+const { terminarSessao } = require('../middleware/sessao');
 
 function mostrarLogin(req, res) {
     if (req.session.utilizador) {

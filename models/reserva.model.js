@@ -1,4 +1,5 @@
 const pool = require('./db');
+const { precoGuardado } = require('./preco.model');
 const hist = require('./historico.model');
 const { falhar, transacao, composicao } = require('./operacoes.model');
 const { randomUUID } = require('node:crypto');
@@ -19,11 +20,12 @@ function validarData(data) {
     const diaLimite = limite.toLocaleDateString('sv-SE', zona);
     const hora = limite.toLocaleTimeString('en-GB', zona);
     const meiaNoite = hora === '00:00:00' && limite.getMilliseconds() === 0;
-    if (data < diaLimite || (data === diaLimite && !meiaNoite))
+    if (data === diaLimite && meiaNoite) return;
+    if (data <= diaLimite)
         falhar('invalido', 'Escolhe um dia que comece daqui a pelo menos 48 horas.');
 }
 
-async function inserirPedido(cliente, numero, utilizador, data, observacoes, precoFinal) {
+async function inserirPedido(cliente, numero, utilizador, data, observacoes, precoFinal, ficha = null) {
     validarData(data);
     const inserida = await cliente.query(`
         INSERT INTO pre_reservas (id_bolo, id_utilizador, codigo_reserva,
@@ -32,18 +34,20 @@ async function inserirPedido(cliente, numero, utilizador, data, observacoes, pre
         RETURNING codigo_reserva
     `, [numero, utilizador, 'DC-' + randomUUID().replaceAll('-', '').slice(0, 24),
         data, precoFinal, observacoes || null]);
-    await hist.guardar(inserida.rows[0].codigo_reserva, { ficha: await composicao(cliente, numero) });
+    if (!ficha) ficha = await composicao(cliente, numero);
+    await hist.guardar(inserida.rows[0].codigo_reserva, { ficha });
 }
 
 async function reservar(numero, utilizador, data, observacoes, totalVisto) {
     return transacao(async (cliente) => {
         const resultado = await cliente.query(`
-            SELECT preco_total_estimado FROM bolos WHERE id_bolo=$1 AND id_utilizador=$2
+            SELECT id_bolo FROM bolos WHERE id_bolo=$1 AND id_utilizador=$2
             FOR UPDATE
         `, [numero, utilizador]);
         if (!resultado.rowCount || await hist.arquivado(numero, utilizador))
             falhar('inexistente', 'Bolo não encontrado.');
-        const total = Math.round(Number(resultado.rows[0].preco_total_estimado) * 100);
+        const ficha = await composicao(cliente, numero);
+        const total = await precoGuardado(cliente, ficha, true);
         if (Number(totalVisto) !== total)
             falhar('conflito', 'O preço do bolo mudou. Atualiza a ficha e confirma o novo total.');
         const existe = await cliente.query(`
@@ -51,7 +55,7 @@ async function reservar(numero, utilizador, data, observacoes, totalVisto) {
         `, [numero]);
         if (existe.rowCount)
             falhar('conflito', 'Este bolo já tem uma pré-reserva ativa.');
-        await inserirPedido(cliente, numero, utilizador, data, observacoes, resultado.rows[0].preco_total_estimado);
+        await inserirPedido(cliente, numero, utilizador, data, observacoes, (total / 100).toFixed(2), ficha);
     });
 }
 

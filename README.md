@@ -26,6 +26,13 @@ Para uma instalação nova, cria uma base vazia chamada `doce_camada_demo` no pg
 - [estrutura.sql](database/estrutura.sql) cria as tabelas, relações e restrições. Usa o cliente `psql` do PostgreSQL 18 porque o ficheiro inclui comandos próprios deste cliente, como `\restrict`.
 - [dados.sql](database/dados.sql) adiciona 21 componentes e duas contas fictícias. A importação é interrompida se já existirem utilizadores ou componentes.
 
+Apenas numa instalação nova, executa estes comandos na raiz do projeto com o psql disponível no terminal. Ajusta o utilizador se necessário.
+
+```sh
+psql -U postgres -d doce_camada_demo -v ON_ERROR_STOP=1 -f database/estrutura.sql
+psql -U postgres -d doce_camada_demo -v ON_ERROR_STOP=1 -f database/dados.sql
+```
+
 ### 3. Configurar o ficheiro .env
 
 Cria um ficheiro chamado `.env` na mesma pasta que `app.js`. Adapta as credenciais do PostgreSQL e escolhe uma palavra-passe temporária para as reposições.
@@ -105,3 +112,9 @@ A aplicação segue a arquitetura MVC. O servidor usa Node.js, Express e Postgre
 | `middleware/` | Sessões, permissões e tratamento de erros |
 | `public/` | Estilos e JavaScript executado no navegador |
 | `dados/` | Ficheiros JSON locais com o histórico complementar, excluídos do Git |
+
+## Histórico e pré-reservas na V4.4
+
+O preço guardado é uma estimativa. Antes de reservar, a ficha mostra o total atual. O servidor verifica novamente o preço e a disponibilidade dos componentes ao receber o pedido.
+
+Para preservar o histórico, faz uma cópia privada da base de dados e da pasta `dados/historico/` com o servidor parado. Restaura ambos em conjunto. Os ficheiros JSON guardam a composição original, os pedidos ocultos e os bolos arquivados. A V4.4 mantém o formato da V4.3 e ignora os antigos nomes de ficheiro com hash. Sem os ficheiros atuais, pode aparecer a composição atual do bolo e podem reaparecer registos ocultos.

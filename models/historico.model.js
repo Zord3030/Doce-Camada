@@ -1,31 +1,22 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { createHash, randomUUID } = require('node:crypto');
+const { randomUUID } = require('node:crypto');
 
 const pasta = path.join(__dirname, '../dados/historico');
-const pastaAntiga = path.join(__dirname, '../dados/historico.model');
 
 function caminho(chave) {
     const nome = encodeURIComponent(chave).replaceAll('%3A', '-');
     return path.join(pasta, nome + '.json');
 }
 
-function ficheiros(chave) {
-    // Até à V4.2, o nome do ficheiro era calculado a partir da chave.
-    const antigo = createHash('sha256').update(chave).digest('hex') + '.json';
-    return [caminho(chave), path.join(pasta, antigo), path.join(pastaAntiga, antigo)];
-}
-
 async function ler(chave) {
-    for (const ficheiro of ficheiros(chave)) {
-        try {
-            const texto = await fs.readFile(ficheiro, 'utf8');
-            return JSON.parse(texto);
-        } catch (erro) {
-            if (erro.code !== 'ENOENT') throw erro;
-        }
+    try {
+        const texto = await fs.readFile(caminho(chave), 'utf8');
+        return JSON.parse(texto);
+    } catch (erro) {
+        if (erro.code === 'ENOENT') return {};
+        throw erro;
     }
-    return {};
 }
 
 async function gravar(chave, dados) {
@@ -62,9 +53,7 @@ function guardar(codigo, dados) {
 }
 
 async function apagar(codigo) {
-    for (const ficheiro of ficheiros('pedido:' + codigo).reverse()) {
-        await fs.rm(ficheiro, { force: true });
-    }
+    await fs.rm(caminho('pedido:' + codigo), { force: true });
 }
 
 module.exports = { arquivado, arquivar, obter, guardar, apagar };
