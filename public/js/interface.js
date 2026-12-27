@@ -1,3 +1,4 @@
+// cria e mostra um aviso flutuante no topo do ecrã - sucesso, erro, aviso, etc...
 function avisar(texto, tipo) {
     const aviso = document.createElement('div');
     aviso.className = 'alert alert-' + tipo + ' shadow position-fixed top-0 start-50 translate-middle-x mt-3';
@@ -9,6 +10,7 @@ function avisar(texto, tipo) {
     temporizar(aviso);
 }
 
+// adiciona um botão de fechar (X) ao aviso e fecha-o automaticamente ao fim de 5 segundos
 function temporizar(aviso) {
     const fechar = document.createElement('button');
     fechar.type = 'button';
@@ -24,7 +26,7 @@ function temporizar(aviso) {
         else aviso.remove();
     }, 5000);
 }
-
+// cria uma janela de confirmação (modal) para pedir resposta ao utilizador antes de avançar.
 // O conteúdo variável entra como texto.
 function perguntar(titulo, texto, acao, aceitar, voltar = 'Voltar', recusar) {
     const janela = document.createElement('div');
@@ -41,10 +43,11 @@ function perguntar(titulo, texto, acao, aceitar, voltar = 'Voltar', recusar) {
     const [nao, sim] = janela.querySelectorAll('button');
     nao.textContent = voltar;
     sim.textContent = acao;
-    const origem = document.activeElement;
+    const origem = document.activeElement; // guarda onde estava o foco para o devolver ao fechar
     document.body.append(janela);
     let modal;
     let resposta;
+    // remove a janela do ecrã, devolve o foco e executa a ação escolhida
     function terminar() {
         if (modal) modal.dispose();
         janela.remove();
@@ -58,6 +61,7 @@ function perguntar(titulo, texto, acao, aceitar, voltar = 'Voltar', recusar) {
     }
     nao.onclick = () => fechar(recusar);
     sim.onclick = () => fechar(aceitar);
+    // usa a modal do Bootstrap se estiver disponível; caso contrário, usa um pop-up simples
     if (window.bootstrap) {
         modal = new bootstrap.Modal(janela, { backdrop: 'static', keyboard: !recusar });
         janela.addEventListener('hidden.bs.modal', terminar, { once: true });
@@ -69,6 +73,7 @@ function perguntar(titulo, texto, acao, aceitar, voltar = 'Voltar', recusar) {
     }
 }
 
+// interseta o envio de um formulário para pedir confirmação antes de submeter
 function confirmarEnvio(evento, texto, reserva = false) {
     const form = evento.target;
     if (evento.defaultPrevented || form.dataset.confirmado) return;
@@ -86,16 +91,19 @@ function confirmarEnvio(evento, texto, reserva = false) {
         }, reserva ? 'Voltar a editar' : 'Voltar');
 }
 
+// define a data mínima de levantamento em pelo menos 48 horas a partir de agora, no fuso de Lisboa
 function atualizarMinimo(campo) {
     const limite = new Date(Date.now() + 48 * 3600000);
     const dia = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Lisbon' }).format(limite);
     const hora = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hourCycle:'h23',
         hour:'2-digit', minute:'2-digit', second:'2-digit' }).format(limite);
     const minimo = new Date(dia + 'T00:00:00Z');
+    // se não for exatamente meia-noite, empurra a data mínima para o dia seguinte
     if (hora !== '00:00:00' || limite.getMilliseconds()) minimo.setUTCDate(minimo.getUTCDate()+1);
     campo.min = minimo.toISOString().slice(0,10);
 }
 
+// constrói o texto de resumo do pedido - bolo, tamanho, camadas, total, data e observações
 function resumoPedido(form, data) {
     const receita = document.getElementById('receita-guardada');
     let linhas = [];
@@ -104,6 +112,7 @@ function resumoPedido(form, data) {
         linhas.push(document.querySelector('main h1').textContent);
         for (const linha of receita.querySelectorAll('h2,p,li,:scope > strong')) linhas.push(linha.textContent);
     } else {
+        // caso contrário, lê o resumo atual diretamente do configurador de bolos
         atualizarResumo();
         const ler = id => document.getElementById(id).textContent;
         linhas.push(ler('resumo-nome'), 'Tamanho · ' + ler('resumo-tamanho'), '', 'Da base para o topo');
@@ -121,6 +130,7 @@ function resumoPedido(form, data) {
     return linhas.join('\n');
 }
 
+// aplica a validação das 48h e a confirmação com resumo a todos os campos de data de levantamento
 for (const campo of document.querySelectorAll('input[type=date][name=data]')) {
     atualizarMinimo(campo);
     campo.addEventListener('focus', () => atualizarMinimo(campo));
@@ -129,6 +139,7 @@ for (const campo of document.querySelectorAll('input[type=date][name=data]')) {
         atualizarMinimo(campo);
         if (!campo.reportValidity()) return e.preventDefault();
         const dados = document.getElementById('dados');
+        // se for um visitante sem conta, deixa o envio seguir sem pedir confirmação de reserva
         if (dados && dados.dataset.dono === 'visitante') return;
         if (dados && !e.submitter) {
             e.preventDefault();
@@ -139,12 +150,15 @@ for (const campo of document.querySelectorAll('input[type=date][name=data]')) {
     });
 }
 
+// liga automaticamente a confirmação aos formulários que tenham o atributo data-pergunta
 for (const form of document.querySelectorAll('form[data-pergunta]'))
     form.addEventListener('submit', e => confirmarEnvio(e, form.dataset.pergunta));
 
+// faz desaparecer automaticamente os avisos que já vêm renderizados pelo servidor
 for (const aviso of document.querySelectorAll('.alert-success:not(#quantos),.alert-info,.alert-warning,.alert-danger[data-temporario]'))
     temporizar(aviso);
 
+// adiciona um botão com ícone de olho para mostrar/esconder o texto em todos os campos de password
 for (const campo of document.querySelectorAll('input[type=password]')) {
     const grupo = document.createElement('span');
     grupo.className = 'input-group';
@@ -167,6 +181,7 @@ for (const campo of document.querySelectorAll('input[type=password]')) {
     grupo.append(campo, botao);
 }
 
+// se a página pedir para limpar um rascunho já submetido, remove-o do localStorage do browser
 const limparId = document.getElementById('limpar-rascunho')?.dataset.id;
 if (limparId) {
     try {
